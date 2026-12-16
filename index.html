@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RescueRails — Transparent Donation Rails on Stellar</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#0b1020;color:#eef}header,main{max-width:1000px;margin:auto;padding:24px}.card{background:#151c33;border:1px solid #2a3557;border-radius:16px;padding:20px;margin:16px 0}button{background:#7c5cff;color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer}input,select{padding:10px;border-radius:8px;border:1px solid #445;width:100%;margin:6px 0 12px;background:#0e1430;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.bar{height:14px;background:#26304f;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#37d99a,#7c5cff)}code{word-break:break-all;color:#9fd}a{color:#9fd}.muted{color:#aab}li{margin:8px 0}</style></head><body>
+<header><h1>🚀 RescueRails</h1><p>Transparent donation rails for rescue &amp; food campaigns — every testnet donation is a Stellar payment whose <b>memo is the campaign ID</b>, so anyone can audit progress from the public Horizon ledger. No platform custody, no hidden spreadsheet.</p>
+<p class="muted">⚠️ Stellar <b>testnet only</b>. Test XLM has no monetary value. This demo never asks for a real secret key and never touches mainnet.</p></header>
+<main>
+<section class="grid" id="campaigns"></section>
+<section class="card"><h2>1. Create a demo wallet (Friendbot)</h2><p>Generates a fresh testnet keypair in your browser and funds it with test XLM via Friendbot. Secret stays in this tab's memory only.</p>
+<button id="walletBtn">Create + fund testnet wallet</button><p id="walletOut"></p></section>
+<section class="card"><h2>2. Donate test XLM with campaign memo</h2>
+<label>Campaign</label><select id="campaignSel"></select>
+<label>Amount (test XLM)</label><input id="amount" type="number" value="25" min="1" max="1000">
+<label><input id="match" type="checkbox" style="width:auto"> Simulate brand match ×2 (second payment, memo suffix :MATCH)</label><br>
+<button id="donateBtn">Send testnet donation</button><p id="donateOut"></p></section>
+<section class="card"><h2>3. Public ledger (live from Horizon testnet)</h2>
+<p>Reads payments to the selected campaign account directly from <code>horizon-testnet.stellar.org</code> and totals only memos matching the campaign.</p>
+<button id="ledgerBtn">Refresh ledger from Horizon</button><div id="ledgerOut"></div></section>
+<section class="card"><h2>Create a campaign</h2><label>Title</label><input id="newTitle" placeholder="e.g. Karachi cat shelter food">
+<label>Goal (test XLM)</label><input id="newGoal" type="number" value="500">
+<button id="createBtn">Create campaign (new Friendbot account)</button><p id="createOut"></p></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js"></script>
+<script>
+// Pure logic (also unit-tested in tests/logic.test.js via extraction)
+function memoFor(id, match){ return ('RR:'+id+(match?':MATCH':'' )).slice(0,28); }
+function parseMemo(memo){ if(!memo||!memo.startsWith('RR:')) return null; const p=memo.slice(3).split(':'); return {campaign:p[0], match:p[1]==='MATCH'}; }
+function summarise(payments, campaignId){ let total=0,matched=0,count=0,donors=new Set();
+  for(const p of payments){ const m=parseMemo(p.memo); if(!m||m.campaign!==campaignId) continue;
+    const a=parseFloat(p.amount)||0; total+=a; if(m.match)matched+=a; count++; if(p.from)donors.add(p.from); }
+  return {total,matched,count,donors:donors.size}; }
+function progressPct(total,goal){ return goal>0?Math.min(100,Math.round(total/goal*100)):0; }
+// Demo campaigns: destination is a public testnet account; replace with your own via Create campaign.
+let campaigns=[
+ {id:'milo-rescue',title:'🐱 Milo — long-stay cat rescue',goal:500,account:'GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK',raised:0},
+ {id:'lahore-food',title:'🍞 Lahore surplus-food rescue',goal:1000,account:'GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK',raised:0},
+ {id:'senior-dogs',title:'🐶 Senior dogs medical fund',goal:750,account:'GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK',raised:0}];
+let wallet=null;
+const $=id=>document.getElementById(id);
+function render(){ $('campaigns').innerHTML=campaigns.map(c=>`<article class="card"><h3>${c.title}</h3>
+ <p class="muted">Memo: <code>RR:${c.id}</code><br>Account: <code>${c.account}</code></p>
+ <div class="bar"><i style="width:${progressPct(c.raised,c.goal)}%"></i></div>
+ <p><b>${c.raised.toFixed(2)}</b> / ${c.goal} test XLM (${progressPct(c.raised,c.goal)}%)</p></article>`).join('');
+ $('campaignSel').innerHTML=campaigns.map(c=>`<option value="${c.id}">${c.title}</option>`).join(''); }
+async function friendbot(pub){ const r=await fetch('https://friendbot.stellar.org?addr='+encodeURIComponent(pub)); if(!r.ok) throw new Error('Friendbot '+r.status); return r.json(); }
+$('walletBtn').onclick=async()=>{ try{ wallet=StellarSdk.Keypair.random(); $('walletOut').textContent='Funding…';
+ await friendbot(wallet.publicKey());
+ $('walletOut').innerHTML='Wallet ready: <code>'+wallet.publicKey()+'</code><br><a target="_blank" href="https://stellar.expert/explorer/testnet/account/'+wallet.publicKey()+'">View on Stellar Expert (testnet)</a>'; }
+ catch(e){ $('walletOut').textContent='Error: '+e.message; } };
+async function pay(campaign,amount,match){ const server=new StellarSdk.Horizon.Server('https://horizon-testnet.stellar.org');
+ const acc=await server.loadAccount(wallet.publicKey());
+ const tx=new StellarSdk.TransactionBuilder(acc,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
+  .addOperation(StellarSdk.Operation.payment({destination:campaign.account,asset:StellarSdk.Asset.native(),amount:String(amount)}))
+  .addMemo(StellarSdk.Memo.text(memoFor(campaign.id,match))).setTimeout(60).build();
+ tx.sign(wallet); return server.submitTransaction(tx); }
+$('donateBtn').onclick=async()=>{ if(!wallet){$('donateOut').textContent='Create a wallet first.';return;}
+ const c=campaigns.find(x=>x.id===$('campaignSel').value), amt=parseFloat($('amount').value);
+ try{ $('donateOut').textContent='Submitting to testnet…'; const r1=await pay(c,amt,false); let html='Donation tx: <code>'+r1.hash+'</code>';
+  if($('match').checked){ const r2=await pay(c,amt,true); html+='<br>Match tx: <code>'+r2.hash+'</code>'; }
+  $('donateOut').innerHTML=html+'<br><a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+r1.hash+'">Verify on explorer</a>'; refreshLedger(); }
+ catch(e){ $('donateOut').textContent='Error: '+(e.response?.data?.extras?.result_codes?.transaction||e.message); } };
+async function refreshLedger(){ const c=campaigns.find(x=>x.id===$('campaignSel').value);
+ try{ const [payRes,txRes]=await Promise.all([
+   fetch(`https://horizon-testnet.stellar.org/accounts/${c.account}/payments?limit=100&order=desc`).then(r=>r.json()),
+   fetch(`https://horizon-testnet.stellar.org/accounts/${c.account}/transactions?limit=100&order=desc`).then(r=>r.json())]);
+  const memoByHash={}; (txRes._embedded?.records||[]).forEach(t=>memoByHash[t.hash]=t.memo);
+  const payments=(payRes._embedded?.records||[]).filter(p=>p.type==='payment').map(p=>({amount:p.amount,from:p.from,memo:memoByHash[p.transaction_hash],hash:p.transaction_hash}));
+  const s=summarise(payments,c.id); c.raised=s.total; render(); $('campaignSel').value=c.id;
+  $('ledgerOut').innerHTML=`<p><b>${s.total.toFixed(2)} test XLM</b> from ${s.count} donations · ${s.donors} donors · ${s.matched.toFixed(2)} matched</p><ul>`+
+   payments.filter(p=>parseMemo(p.memo)?.campaign===c.id).map(p=>`<li>${p.amount} XLM · memo <code>${p.memo}</code> · <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/${p.hash}">tx</a></li>`).join('')+'</ul>';
+ }catch(e){ $('ledgerOut').textContent='Horizon error: '+e.message; } }
+$('ledgerBtn').onclick=refreshLedger;
+$('createBtn').onclick=async()=>{ try{ const kp=StellarSdk.Keypair.random(); await friendbot(kp.publicKey());
+ const id=$('newTitle').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,20)||'campaign-'+Date.now()%10000;
+ campaigns.push({id,title:$('newTitle').value||id,goal:parseFloat($('newGoal').value)||500,account:kp.publicKey(),raised:0}); render();
+ $('createOut').innerHTML='Campaign <code>RR:'+id+'</code> account <code>'+kp.publicKey()+'</code> funded on testnet. Save the secret securely if you will operate it — shown once: <code>'+kp.secret()+'</code>'; }
+ catch(e){ $('createOut').textContent='Error: '+e.message; } };
+render();
+</script></body></html>
