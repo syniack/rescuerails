@@ -66,3 +66,7 @@ assert.ok(L.html.includes('500 street cats') && L.html.includes('200+ cats at ho
 assert.ok(L.html.includes('interview video is in progress, not yet published'), 'honest video label');
 assert.ok(L.html.includes('Why native Stellar primitives'), 'native framing');
 assert.ok(L.html.includes('USDC is experimental'), 'usdc label');
+// Header: title left, language dropdown top-right, mobile stacks
+assert.ok(L.html.includes('class="topbar"') && L.html.includes('class="langbox"'), 'topbar/langbox');
+assert.ok(L.html.indexOf('<h1>') < L.html.indexOf('id="langSel"'), 'title before dropdown');
+assert.ok(L.html.includes('justify-content:space-between') && L.html.includes('@media(max-width:560px)'), 'responsive topbar');
