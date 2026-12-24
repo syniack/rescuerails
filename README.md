@@ -2,7 +2,16 @@
 
 **Stellar Hacks: Full Orbit entry (built during the hackathon, Dec 2026). Testnet only — test XLM has no monetary value.**
 
-Rescue and food campaigns lose donors to one question: *did my money reach the cause?*
+**For the pets nobody sees.** In underserved communities, stray pets often have
+no food, no shelter and no veterinary care — sometimes no shelter or clinic at
+all, and no one thinking about them. RescueRails is built specially for animal
+shelters and rescue groups in those places: transparent donation rails so a
+small local group can receive support from anywhere, share a QR poster, and
+prove every donation on the public Stellar ledger. RescueRails does not provide
+medical care itself; donations fund food, shelter and veterinary care by local
+groups.
+
+Rescue campaigns also lose donors to one question: *did my money reach the cause?*
 RescueRails makes the answer public by construction. Every donation is a Stellar
 payment whose **memo is the campaign ID** (`RR:<campaign-id>`, brand matches use
 `RR:<campaign-id>:MATCH`). The campaign page totals donations by reading payments
@@ -58,7 +67,7 @@ ledger summarisation, SEP-7 URI construction **and parse round-trip** (the QR
 payload), per-asset totals that never mix XLM/USDC or same-code-other-issuer
 assets, muxed-address encode/decode against Stellar SDK test vectors,
 Horizon pagination (next-link following, dedupe, cap + truncation flag, error
-propagation), claimable-balance escrow predicates/state, Urdu i18n key parity,
+propagation), claimable-balance escrow predicates/state, international i18n key parity (24 languages),
 receipt/poster text, seed-labelling and claim-consistency invariants.
 GitHub Actions CI (`.github/workflows/ci.yml`) runs the same suite plus a
 Stellar secret-seed scan on every push/PR.
@@ -168,7 +177,7 @@ page's own ledger code).
 - **Muxed account per campaign (CAP-27; M-address encoding per SEP-23)** — pure-JS M-address encode/decode in
   `index.html` (no SDK dependency), verified against Stellar SDK test vectors.
   Milo (id 1): `MDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVIAAAAAAAAAAAAFXQI`;
-  Lahore food id 2, senior dogs id 3. Memo accounting remains as fallback for
+  surplus-food id 2, senior dogs id 3. Memo accounting remains as fallback for
   wallets without muxed support; donations still settle to the base account.
 - **Code quality** — ledger reads one paginated Horizon fetch
   (`payments?join=transactions`, memo embedded), counts inflow only
@@ -182,5 +191,6 @@ page's own ledger code).
   landing on-chain (proof table above).
 - **Market proof (no fake traction)** — printable SEP-7 QR poster per campaign
   (Print poster button, print stylesheet), donor receipt/share card after
-  donating and per ledger entry (copyable, explorer link), English/Urdu UI
-  toggle (RTL layout in Urdu) for key strings. No users, partners, or LOIs are claimed.
+  donating and per ledger entry (copyable, explorer link), international
+  language dropdown (24 languages, English default, choice persisted in
+  localStorage, RTL layout for Arabic/Persian/Hebrew) for key UI strings. No users, partners, or LOIs are claimed.

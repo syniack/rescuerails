@@ -6,13 +6,21 @@ keep it in sync with any BUIDL edits.
 
 **Project name:** RescueRails — Transparent Donation Rails on Stellar
 
-**Tagline:** Every donation is a Stellar payment whose memo is the campaign ID, so anyone can audit a rescue campaign's progress from the public ledger. No custody, no hidden spreadsheet.
+**Tagline:** For the pets nobody sees — transparent donations for animal shelters and rescue groups in underserved communities, where stray pets lack food, shelter and veterinary care. Every donation auditable on Stellar; no custody, no hidden spreadsheet.
 
 **Categories/tags:** Payments, Social Good, Stellar Testnet
 
 ## Description
 
-Animal-rescue and food-rescue campaigns run on trust, and trust is exactly what
+In many countries and neighbourhoods, stray pets have no food, no shelter and
+no veterinary care — sometimes no shelter or clinic at all, and no one thinking
+about them. RescueRails is made specially for animal shelters and rescue groups
+in those underserved communities: a transparent donation rail they can share as
+a QR poster, so support can reach them from anywhere and every donation can be
+audited on Stellar. RescueRails does not provide medical care itself; donations
+fund food, shelter and veterinary care by local groups.
+
+Animal-rescue campaigns also run on trust, and trust is exactly what
 small donors can't verify. RescueRails rebuilds the donation rail so verification
 is free: a donation is a Stellar payment with memo `RR:<campaign-id>` (brand
 matches: `RR:<campaign-id>:MATCH`). The campaign page reads payments and memos
@@ -102,7 +110,7 @@ Solo — Syed Turab Ali (syniack), Pakistan.
 - Ledger: single paginated `join=transactions` fetch, inflow-only counting
   (`to`/`to_muxed`), stroops BigInt math, escaped titles/memos, 19-char slug
   cap; loading/empty/error states, 5 test files + CI + secret scan.
-- Printable QR poster, donor receipt/share card (includes match tx), English/Urdu toggle with RTL.
+- Printable QR poster, donor receipt/share card (includes match tx), international language dropdown (24 languages, English default, persisted choice, RTL for Arabic/Persian/Hebrew).
 - Screenshots retaken 2026-12-24 at Milo 100.00/500 (20%)
   (`screenshots/campaigns-sep7.png`, `screenshots/mobile-sep7.png`;
   headless Chromium, harness fed real Horizon JSON fetched seconds before
