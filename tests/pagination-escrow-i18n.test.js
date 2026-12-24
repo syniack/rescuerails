@@ -46,6 +46,16 @@ const L = require('./helpers').loadLogic();
   assert.strictEqual(L.isRtlLang('en'), false);
   assert.ok(L.t('share').length > 0);
   assert.ok(!/Urdu|langBtn/.test(L.html), 'Urdu toggle must be gone');
+  // Completeness: whole visible UI translated, not just headings.
+  assert.ok(Object.keys(L.I18N.en).length >= 100,
+    'need >=100 i18n keys, got ' + Object.keys(L.I18N.en).length);
+  const hooks = [...L.html.matchAll(/data-i18n(?:-html|-placeholder|-aria)?="([^"]+)"/g)].map(m => m[1]);
+  assert.ok(hooks.length >= 35, 'need >=35 static i18n hooks, got ' + hooks.length);
+  for (const k of hooks) assert.ok(L.I18N.en[k], 'hook without dictionary key: ' + k);
+  for (const code of ['es', 'fr']) {
+    for (const k of ['mission', 'pilotStory', 'tryTitle', 'walletDesc', 'escrowLimits', 'nativeDesc', 'createBtn'])
+      assert.notStrictEqual(L.I18N[code][k], L.I18N.en[k], code + ' ' + k + ' must be translated');
+  }
 
   // Receipt/poster text carries tx + honest testnet scope, no mainnet claim
   const receipt = L.receiptText({ id: 'milo-rescue', title: 'Milo' }, 25, 'XLM', 'abc123');
