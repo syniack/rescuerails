@@ -59,3 +59,10 @@ for (const banned of ['SEP-27', 'claimable balance, SEP-23', 'escrow (SEP-23)'])
 // No second transactions fetch in ledger
 assert.ok(!L.html.includes("/transactions?limit=100"), 'ledger must use join=transactions single fetch');
 console.log('qa-fixes.test.js PASS');
+// v5 judge-path / human-hook invariants
+assert.ok(L.html.includes('Try it in 60 seconds'), 'try60 section');
+assert.ok(L.html.indexOf('id="try60"') < L.html.indexOf('id="campaigns"'), 'try60 near top');
+assert.ok(L.html.includes('500 street cats') && L.html.includes('200+ cats at home and office') && L.html.includes('$1,500 a month'), 'pilot hook');
+assert.ok(L.html.includes('interview video is in progress, not yet published'), 'honest video label');
+assert.ok(L.html.includes('Why native Stellar primitives'), 'native framing');
+assert.ok(L.html.includes('USDC is experimental'), 'usdc label');
