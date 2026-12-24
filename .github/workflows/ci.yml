@@ -1,0 +1,18 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run logic tests (no install needed)
+        run: node tests/run-all.js
+      - name: Secret scan (Stellar secret seeds must never be committed)
+        run: |
+          if grep -rInE --include='*.js' --include='*.html' --include='*.md' --include='*.json' --include='*.yml' '\bS[A-Z2-7]{55}\b' --exclude-dir=node_modules --exclude-dir=.git .; then
+            echo 'Possible Stellar secret seed found'; exit 1
+          fi
+          echo 'Secret scan clean'
