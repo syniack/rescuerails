@@ -19,6 +19,28 @@ and memos straight from the **Horizon testnet API** — no platform database to 
 no custody of funds by the platform, and any donor can verify their transaction on
 Stellar Expert.
 
+## Pilot story and judge path
+
+**For the pets nobody sees.** Our pilot rescuer cares for about **500 street
+cats**, plus **200+ cats at home and office**, spending about **$1,500 a month
+from his own pocket**. Good vets are expensive and far; there is no rescue
+center nearby. Local people rarely use crypto wallets, so RescueRails connects
+**international donors and diaspora to local rescuers**, with every donation
+auditable on Stellar and cash-out through anchors on the roadmap, clearly
+labelled. Permission to tell his story is confirmed; his interview video is
+in progress, not yet published. No traction or partnership is claimed beyond
+this pilot story.
+
+**Try it in 60 seconds:** open the live demo, create + fund the Friendbot demo
+wallet, donate to Milo, open the Horizon/Stellar Expert transaction proof,
+then refresh the public ledger. Escrow (CAP-23) is wired in the donate form;
+USDC is experimental and labelled as such.
+
+**Why native primitives, not Soroban:** payments + memos, SEP-7 QR, CAP-27
+muxed accounts and CAP-23 claimable balances are cheaper, simpler and easier
+to audit for small rescue groups, with no contract deployment/upgrade risk and
+no custody. Soroban milestone release is roadmap after shelter verification.
+
 ## What runs today
 
 - **Campaign board** with goals and live progress bars computed from Horizon data.

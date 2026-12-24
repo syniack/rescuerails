@@ -4,6 +4,27 @@
 30 Dec 2026 01:00 PKT). This file is the canonical copy of the submission text;
 keep it in sync with any BUIDL edits.
 
+## BUIDL top copy (paste at top of description)
+
+**For the pets nobody sees.** RescueRails is transparent donation rails for
+animal shelters and rescue groups in underserved communities, connecting
+international donors to local rescuers. Our pilot rescuer cares for about 500
+street cats plus 200+ at home/office, spending about $1,500/month from his
+own pocket; permission confirmed, interview video in progress.
+
+- Live demo: https://syniack.github.io/rescuerails
+- Video (76s E2E): https://youtu.be/0aEdGjneSKI
+- Repo: https://github.com/syniack/rescuerails
+- **Try in 60 seconds:** create Friendbot demo wallet → donate to Milo →
+  open tx proof → refresh Horizon ledger.
+- Milo proof: 100/500 test XLM, 4 donations, 2 donors, 25 matched. Latest tx
+  https://stellar.expert/explorer/testnet/tx/8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9
+- Escrow proof (CAP-23): create
+  https://stellar.expert/explorer/testnet/tx/a05ae5481bf3007aa8bcaf088e6d5943dc136435073e196c02fe73cfe8201a13
+  claim https://stellar.expert/explorer/testnet/tx/7b9dc46444b119b3cd7f632d701f9a5b5317c9f2051081bb3f191826eafa8c84
+- Honest labels: testnet only, simulated match/seed labelled, USDC
+  experimental (seeded account has no trustline), no traction claimed.
+
 **Project name:** RescueRails — Transparent Donation Rails on Stellar
 
 **Tagline:** For the pets nobody sees — transparent donations for animal shelters and rescue groups in underserved communities, where stray pets lack food, shelter and veterinary care. Every donation auditable on Stellar; no custody, no hidden spreadsheet.
@@ -39,6 +60,28 @@ transactions) so the demo board is not empty before the first real donation.
 Built new during Stellar Hacks: Full Orbit (Dec 2026). The concept is informed by
 our parallel work on pet-rescue and food-rescue fundraising, but this Stellar
 payment/ledger layer is original hackathon work, as the rules require.
+
+## Pilot story and judge path
+
+**For the pets nobody sees.** Our pilot rescuer cares for about **500 street
+cats**, plus **200+ cats at home and office**, spending about **$1,500 a month
+from his own pocket**. Good vets are expensive and far; there is no rescue
+center nearby. Local people rarely use crypto wallets, so RescueRails connects
+**international donors and diaspora to local rescuers**, with every donation
+auditable on Stellar and cash-out through anchors on the roadmap, clearly
+labelled. Permission to tell his story is confirmed; his interview video is
+in progress, not yet published. No traction or partnership is claimed beyond
+this pilot story.
+
+**Try it in 60 seconds:** open the live demo, create + fund the Friendbot demo
+wallet, donate to Milo, open the Horizon/Stellar Expert transaction proof,
+then refresh the public ledger. Escrow (CAP-23) is wired in the donate form;
+USDC is experimental and labelled as such.
+
+**Why native primitives, not Soroban:** payments + memos, SEP-7 QR, CAP-27
+muxed accounts and CAP-23 claimable balances are cheaper, simpler and easier
+to audit for small rescue groups, with no contract deployment/upgrade risk and
+no custody. Soroban milestone release is roadmap after shelter verification.
 
 ## What judges can run
 
