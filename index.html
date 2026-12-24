@@ -1,30 +1,91 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RescueRails — Transparent Donation Rails on Stellar</title>
-<style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#0b1020;color:#eef}header,main{max-width:1000px;margin:auto;padding:24px}.card{background:#151c33;border:1px solid #2a3557;border-radius:16px;padding:20px;margin:16px 0}button{background:#7c5cff;color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer}input,select{padding:10px;border-radius:8px;border:1px solid #445;width:100%;margin:6px 0 12px;background:#0e1430;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.bar{height:14px;background:#26304f;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#37d99a,#7c5cff)}code{word-break:break-all;color:#9fd}a{color:#9fd}.muted{color:#aab}li{margin:8px 0}.warn{color:#ffd479}button.secondary{background:#26304f}button:disabled{opacity:.55;cursor:wait}[data-sep7-qr]{max-width:100%;overflow:hidden}[data-sep7-qr] img,[data-sep7-qr] canvas,[data-sep7-qr] svg,#posterQr img,#posterQr canvas{max-width:100%;height:auto;display:block}pre{overflow-wrap:anywhere}@media print{header,main{display:none!important}#poster{display:block!important;color:#000;background:#fff}}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.topbar h1{margin:0}.langbox{display:flex;align-items:center;gap:8px;margin-inline-start:auto}.langbox select{width:auto;margin:0;min-width:150px}@media(max-width:560px){.topbar{align-items:flex-start}.langbox{margin-inline-start:0;width:100%}.langbox select{flex:1}}#poster{display:none;padding:32px;text-align:center}#poster code{color:#333}</style></head><body>
-<header><div class="topbar"><h1>🚀 RescueRails</h1><div class="langbox"><label for="langSel">🌐 Language</label> <select id="langSel" aria-label="Language" style="width:auto"><option value="en" selected>English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="ru">Русский</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="zh">中文</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="ms">Bahasa Melayu</option><option value="vi">Tiếng Việt</option><option value="th">ไทย</option><option value="pl">Polski</option><option value="uk">Українська</option><option value="sv">Svenska</option><option value="fa">فارسی</option><option value="he">עברית</option></select></div></div><p id="tagline">For the pets nobody sees: transparent donations for animal shelters and rescue groups in underserved communities, where stray pets lack food, shelter and veterinary care — every donation auditable on Stellar.</p><p id="mission">In many places there is no shelter, no clinic and no one thinking about these animals. RescueRails gives local rescue groups a donation rail anyone can audit: shelters share a QR poster, donors give from any Stellar wallet, and progress is read from the public Horizon ledger — no platform custody, no hidden spreadsheet. RescueRails does not provide medical care itself; donations fund food, shelter and veterinary care by local groups. Testnet demo: test XLM has no monetary value.</p>
+<style>
+:root{--ink:#fff7ed;--muted:#cbd5e1;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--amber:#fbbf24;--coral:#fb7185;--teal:#2dd4bf;--violet:#8b5cf6;--shadow:0 24px 60px rgba(0,0,0,.38)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:Inter,ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;margin:0;color:var(--ink);line-height:1.65;background:
+radial-gradient(900px 520px at 12% -5%,rgba(251,191,36,.28),transparent 60%),
+radial-gradient(850px 560px at 92% 0%,rgba(251,113,133,.24),transparent 58%),
+radial-gradient(760px 620px at 50% 38%,rgba(45,212,191,.13),transparent 62%),
+linear-gradient(180deg,#17102b 0%,#0d1226 46%,#0a0f1f 100%);min-height:100vh}
+header,main{max-width:1120px;margin:auto;padding:28px 24px}
+header{position:relative;overflow:hidden;margin-top:26px;border:1px solid var(--line);border-radius:32px;background:linear-gradient(135deg,rgba(124,58,237,.34),rgba(219,39,119,.20) 48%,rgba(245,158,11,.22));box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+header:before,header:after{content:"";position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none}
+header:before{width:340px;height:340px;right:-110px;top:-150px;background:radial-gradient(circle,rgba(251,191,36,.45),transparent 68%)}
+header:after{width:280px;height:280px;left:-120px;bottom:-160px;background:radial-gradient(circle,rgba(45,212,191,.35),transparent 68%)}
+.hero-paws{position:absolute;inset:auto 18px 8px auto;width:230px;opacity:.20;transform:rotate(-8deg);pointer-events:none}
+.topbar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.topbar h1{margin:0;font-size:clamp(2.3rem,6vw,4.4rem);line-height:1;letter-spacing:-.045em;font-weight:900;background:linear-gradient(92deg,#fff 8%,#fde68a 48%,#fda4af 82%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.eyebrow{position:relative;z-index:2;display:inline-flex;gap:8px;align-items:center;margin:18px 0 4px;padding:6px 12px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(0,0,0,.20);font-size:.82rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fde68a}
+.langbox{display:flex;align-items:center;gap:8px;margin-inline-start:auto;padding:8px 10px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(10,12,30,.42);box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.langbox label{font-weight:800;font-size:.92rem}
+.langbox select{width:auto;margin:0;min-width:150px;border-radius:999px;padding:9px 34px 9px 14px}
+#tagline{position:relative;z-index:2;max-width:860px;font-size:clamp(1.25rem,2.6vw,1.8rem);line-height:1.38;font-weight:750;letter-spacing:-.018em;margin:16px 0}
+#mission,#pilotStory{position:relative;z-index:2;max-width:920px;color:#e2e8f0;font-size:1.02rem}
+#pilotStory{padding:18px 20px;border-inline-start:5px solid var(--amber);border-radius:18px;background:rgba(0,0,0,.22)}
+.stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0 8px}
+.stat{padding:16px;border-radius:20px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16)}
+.stat b{display:block;font-size:1.65rem;line-height:1;color:#fff}.stat span{color:var(--muted);font-size:.9rem}
+main{padding-top:8px}
+.card{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.095),rgba(255,255,255,.045));border:1px solid var(--line);border-radius:26px;padding:26px;margin:20px 0;box-shadow:0 18px 44px rgba(0,0,0,.28);backdrop-filter:blur(10px)}
+.card h2{margin:0 0 14px;font-size:clamp(1.35rem,3vw,1.9rem);letter-spacing:-.025em;line-height:1.2}
+.card h3{margin:4px 0 10px;font-size:1.35rem;letter-spacing:-.02em}
+#try60{border-color:rgba(251,191,36,.45);background:linear-gradient(135deg,rgba(251,191,36,.16),rgba(251,113,133,.10)),var(--card)}
+#try60 ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;list-style:none;counter-reset:step;padding:0;margin:18px 0}
+#try60 li{counter-increment:step;margin:0;padding:18px;border-radius:20px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.13)}
+#try60 li:before{content:counter(step);display:grid;place-items:center;width:34px;height:34px;margin-bottom:10px;border-radius:50%;font-weight:900;color:#231303;background:linear-gradient(135deg,#fde68a,#fb923c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin:20px 0}
+.grid .card{margin:0;overflow:hidden}
+.grid .card:before{content:"🐾";position:absolute;right:16px;top:10px;font-size:2rem;opacity:.28;transform:rotate(14deg)}
+.campaign-card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.campaign-card:hover{transform:translateY(-5px);border-color:rgba(251,191,36,.55);box-shadow:0 28px 60px rgba(0,0,0,.42)}
+button,.btn{background:linear-gradient(135deg,#f59e0b,#ec4899 58%,#8b5cf6);color:#fff;border:0;padding:12px 18px;border-radius:999px;cursor:pointer;font:inherit;font-weight:850;box-shadow:0 12px 28px rgba(236,72,153,.28);transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 16px 34px rgba(236,72,153,.36)}
+button:active{transform:translateY(0)}
+button.secondary{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);box-shadow:none}
+button:disabled{opacity:.55;cursor:wait;transform:none}
+input,select{padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.22);width:100%;margin:6px 0 14px;background:rgba(7,10,26,.72);color:#fff;font:inherit}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid rgba(45,212,191,.75);outline-offset:3px}
+label{font-weight:700;color:#f1f5f9}
+.bar{height:18px;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden;box-shadow:inset 0 2px 7px rgba(0,0,0,.35);margin:16px 0 10px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2dd4bf,#fbbf24,#fb7185);background-size:200% 100%;animation:shine 2.8s linear infinite;transition:width .8s ease}
+@keyframes shine{to{background-position:200% 0}}
+code{word-break:break-all;color:#99f6e4;background:rgba(45,212,191,.09);padding:2px 6px;border-radius:8px}
+a{color:#fde68a;font-weight:700;text-underline-offset:3px}a:hover{color:#fff}
+.muted{color:var(--muted)}li{margin:8px 0}.warn:empty{display:none}.warn{color:#fde68a;background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.28);padding:12px 14px;border-radius:16px}
+#testnetWarn{position:relative;z-index:2;display:inline-block}
+[data-sep7-qr]{max-width:100%;overflow:hidden;background:#fff;border-radius:20px!important;padding:12px!important;width:204px!important;box-shadow:0 16px 36px rgba(0,0,0,.30)}
+[data-sep7-qr] img,[data-sep7-qr] canvas,[data-sep7-qr] svg,#posterQr img,#posterQr canvas{max-width:100%;height:auto;display:block}
+pre{overflow-wrap:anywhere}
+#poster{display:none;padding:32px;text-align:center}#poster code{color:#333}
+@media(max-width:560px){header,main{padding:20px 16px}header{margin:12px;border-radius:26px}.topbar{align-items:flex-start}.langbox{margin-inline-start:0;width:100%}.langbox select{flex:1}.card{padding:20px;border-radius:22px}.hero-paws{width:150px;opacity:.13}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{animation:none}button,.campaign-card{transition:none}button:hover,.campaign-card:hover{transform:none}}
+@media print{header,main{display:none!important}#poster{display:block!important;color:#000;background:#fff}}
+</style></head><body>
+<header><svg class="hero-paws" viewBox="0 0 220 160" aria-hidden="true" focusable="false"><g fill="#fff"><ellipse cx="62" cy="102" rx="34" ry="27"/><circle cx="28" cy="72" r="13"/><circle cx="55" cy="54" r="15"/><circle cx="86" cy="58" r="14"/><circle cx="104" cy="80" r="12"/><ellipse cx="164" cy="122" rx="25" ry="20" opacity=".75"/><circle cx="139" cy="100" r="10" opacity=".75"/><circle cx="159" cy="86" r="11" opacity=".75"/><circle cx="182" cy="90" r="10" opacity=".75"/><circle cx="196" cy="106" r="9" opacity=".75"/></g></svg><div class="topbar"><h1>🚀 RescueRails</h1><div class="langbox"><label for="langSel">🌐 Language</label> <select id="langSel" aria-label="Language" style="width:auto"><option value="en" selected>English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="it">Italiano</option><option value="nl">Nederlands</option><option value="ru">Русский</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="zh">中文</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="ms">Bahasa Melayu</option><option value="vi">Tiếng Việt</option><option value="th">ไทย</option><option value="pl">Polski</option><option value="uk">Українська</option><option value="sv">Svenska</option><option value="fa">فارسی</option><option value="he">עברית</option></select></div></div><p class="eyebrow">🐾 For the pets nobody sees</p><p id="tagline">For the pets nobody sees: transparent donations for animal shelters and rescue groups in underserved communities, where stray pets lack food, shelter and veterinary care — every donation auditable on Stellar.</p><p id="mission">In many places there is no shelter, no clinic and no one thinking about these animals. RescueRails gives local rescue groups a donation rail anyone can audit: shelters share a QR poster, donors give from any Stellar wallet, and progress is read from the public Horizon ledger — no platform custody, no hidden spreadsheet. RescueRails does not provide medical care itself; donations fund food, shelter and veterinary care by local groups. Testnet demo: test XLM has no monetary value.</p>
 <p id="pilotStory"><b>The pilot story:</b> one local rescuer cares for about <b>500 street cats</b>, plus <b>200+ cats at home and office</b>, spending about <b>$1,500 a month from his own pocket</b> on food and care. Good vets are expensive and far, and there is no rescue center nearby. RescueRails connects <b>international donors to local rescuers</b> like him, with every donation auditable. Permission to tell his story is confirmed; his interview video is in progress, not yet published.</p>
-<p class="muted" id="testnetWarn">⚠️ Stellar <b>testnet only</b>. Test XLM has no monetary value. This demo never asks for a real secret key and never touches mainnet.</p></header>
+<div class="stats" aria-label="Pilot story highlights"><div class="stat"><b>500</b><span>street cats cared for</span></div><div class="stat"><b>200+</b><span>cats at home &amp; office</span></div><div class="stat"><b>$1,500</b><span>monthly, from his own pocket</span></div><div class="stat"><b>100 / 500</b><span>Milo test XLM on-chain</span></div></div><p class="muted" id="testnetWarn">⚠️ Stellar <b>testnet only</b>. Test XLM has no monetary value. This demo never asks for a real secret key and never touches mainnet.</p></header>
 <main>
-<section class="card" id="try60"><h2>Try it in 60 seconds (judge path)</h2><ol>
+<section class="card" id="try60"><h2>⚡ Try it in 60 seconds (judge path)</h2><ol>
 <li><a href="#hWallet">Create + fund a demo wallet</a> — Friendbot testnet XLM, secret stays in this tab.</li>
 <li><a href="#hDonate">Donate to Milo</a> — 25 test XLM pre-filled, optional simulated match or CAP-23 escrow match.</li>
 <li>Open the transaction proof: latest Milo donation <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9">8fee306b…</a> · escrow create <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/a05ae5481bf3007aa8bcaf088e6d5943dc136435073e196c02fe73cfe8201a13">a05ae548…</a> · claim <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/7b9dc46444b119b3cd7f632d701f9a5b5317c9f2051081bb3f191826eafa8c84">7b9dc464…</a></li>
 <li><a href="#hLedger">Refresh the public ledger</a> — totals read live from Horizon, Milo 100/500 test XLM on-chain.</li></ol>
 <p class="warn"><b>Experimental, clearly labelled:</b> <a href="#hEscrow">CAP-23 escrow</a> is wired in the donate form and escrow section (seeded campaigns are claimed by their operator); USDC is experimental in the asset selector — a 1 USDC testnet payment is proven (<a target="_blank" href="https://stellar.expert/explorer/testnet/tx/937802138a5c63f7b05951af42b2c421c2c35184d1902247b8bf811cf125c8c1">93780213…</a>) but the seeded account has no USDC trustline yet.</p></section>
 <section class="grid" id="campaigns"></section>
-<section class="card"><h2 id="hWallet">1. Create a demo wallet (Friendbot)</h2><p>Generates a fresh testnet keypair in your browser and funds it with test XLM via Friendbot. Secret stays in this tab's memory only.</p>
+<section class="card"><h2 id="hWallet">👛 1. Create a demo wallet (Friendbot)</h2><p>Generates a fresh testnet keypair in your browser and funds it with test XLM via Friendbot. Secret stays in this tab's memory only.</p>
 <button id="walletBtn">Create + fund testnet wallet</button><p id="walletOut"></p></section>
-<section class="card"><h2 id="hDonate">2. Donate test XLM with campaign memo</h2>
+<section class="card"><h2 id="hDonate">💛 2. Donate test XLM with campaign memo</h2>
 <label>Campaign</label><select id="campaignSel"></select>
 <label>Asset</label><select id="assetSel"><option value="XLM">Test XLM (native)</option><option value="USDC">USDC — experimental (Circle testnet issuer, trustline required, seeded account has no trustline yet)</option></select><label>Amount</label><input id="amount" type="number" value="25" min="1" max="1000"><p class="warn" id="assetWarn"></p>
 <label><input id="match" type="checkbox" style="width:auto"> Simulate brand match ×2 (second payment, memo suffix :MATCH)</label><br>
 <label><input id="escrowMatch" type="checkbox" style="width:auto"> Lock the match in claimable-balance escrow (CAP-23) instead of paying it now — campaign claims before expiry, you reclaim after</label><br>
 <label>Escrow expiry (minutes from now)</label><input id="escrowMins" type="number" value="60" min="1" max="10080">
 <button id="donateBtn">Send testnet donation</button><p id="donateOut"></p><div id="receiptOut"></div></section>
-<section class="card"><h2 id="hLedger">3. Public ledger (live from Horizon testnet)</h2>
+<section class="card"><h2 id="hLedger">🔎 3. Public ledger (live from Horizon testnet)</h2>
 <p>Reads payments to the selected campaign account directly from <code>horizon-testnet.stellar.org</code> and totals only memos matching the campaign.</p>
 <button id="ledgerBtn">Refresh ledger from Horizon</button><div id="ledgerOut"><p class="muted">Campaign cards include clearly labelled simulated seed entries so the demo is not empty; refresh to see live on-chain totals from Horizon, shown separately from the seed.</p></div></section>
-<section class="card"><h2 id="hEscrow">Match escrow (claimable balance, CAP-23)</h2>
+<section class="card"><h2 id="hEscrow">🔐 Match escrow (claimable balance, CAP-23)</h2>
 <p>A sponsor match can be locked as a Stellar <b>claimable balance</b> instead of a plain payment:
 the campaign can claim it <b>before</b> the expiry time, and the sponsor refund account can reclaim it
 <b>after</b> expiry if the goal is missed. Time predicates are enforced by the network, not by this page.
@@ -36,8 +97,8 @@ Proof script: <code>scripts/claimable-escrow-proof.js</code> (fresh in-memory te
 <div id="escrowOut"></div>
 <p class="muted">Honest limits: creating escrow needs the demo wallet above (sponsor + refund claimant). Claiming needs the campaign account's secret, so the in-tab Claim button works only for a campaign created in this tab (its keypair is kept in tab memory only, never persisted); for the seeded demo campaigns the claim must be signed by whoever operates that account. Pending escrow is shown separately and is never counted in raised totals until claimed and received as a payment.</p></section>
 <section id="poster"></section>
-<section class="card" id="nativePrimitives"><h2>Why native Stellar primitives, not a contract?</h2><p>RescueRails deliberately uses Stellar native primitives — payments with campaign memos, SEP-7 QR links, CAP-27 muxed accounts, and CAP-23 claimable-balance escrow with network-enforced time predicates. For small rescue groups this is <b>cheaper, simpler and easier to audit</b> than a Soroban contract: no contract deployment or upgrade risk, no custody, every rule enforced by the network, and any donor can verify a payment on Horizon or Stellar Expert. Soroban milestone contracts are a roadmap option once shelter verification exists, not a requirement for a transparent donation rail.</p></section>
-<section class="card"><h2 id="hCreate">Create a campaign</h2><label>Title</label><input id="newTitle" placeholder="e.g. Community cat shelter food">
+<section class="card" id="nativePrimitives"><h2>✨ Why native Stellar primitives, not a contract?</h2><p>RescueRails deliberately uses Stellar native primitives — payments with campaign memos, SEP-7 QR links, CAP-27 muxed accounts, and CAP-23 claimable-balance escrow with network-enforced time predicates. For small rescue groups this is <b>cheaper, simpler and easier to audit</b> than a Soroban contract: no contract deployment or upgrade risk, no custody, every rule enforced by the network, and any donor can verify a payment on Horizon or Stellar Expert. Soroban milestone contracts are a roadmap option once shelter verification exists, not a requirement for a transparent donation rail.</p></section>
+<section class="card"><h2 id="hCreate">🌱 Create a campaign</h2><label>Title</label><input id="newTitle" placeholder="e.g. Community cat shelter food">
 <label>Goal (test XLM)</label><input id="newGoal" type="number" value="500">
 <button id="createBtn">Create campaign (new Friendbot account)</button><p id="createOut"></p></section>
 </main>
@@ -206,9 +267,9 @@ let campaigns=[
 let wallet=null;
 const $=id=>document.getElementById(id);
 function render(){ const prevSel=$('campaignSel').value; $('campaigns').innerHTML=campaigns.map(c=>{ const seed=seedFor(c.id),shown=c.raised; // headline/progress = on-chain only; seed never counted
-  return `<article class="card"><h3>${escapeHtml(c.title)}</h3>
+  return `<article class="card campaign-card"><h3>${escapeHtml(c.title)}</h3>
  <p class="muted">Memo: <code>RR:${escapeHtml(c.id)}</code><br>Account: <code>${c.account}</code><br>${t('muxed')}: <code>${muxedAddress(c.account,c.muxedId||1)}</code></p>
- <div class="bar"><i style="width:${progressPct(shown,c.goal)}%"></i></div>
+ <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressPct(shown,c.goal)}" aria-label="Campaign progress"><i style="width:${progressPct(shown,c.goal)}%"></i></div>
  <p><b>${shown.toFixed(2)}</b> / ${c.goal} test XLM (${progressPct(shown,c.goal)}%)<br>
  <span class="muted">${t('onchain')} — plus ${seed.toFixed(2)} ${t('simulated')}</span></p>
  <p><b>${t('share')}</b></p>
