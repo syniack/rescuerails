@@ -1,20 +1,27 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RescueRails — Transparent Donation Rails on Stellar</title>
-<style>body{font-family:system-ui,sans-serif;margin:0;background:#0b1020;color:#eef}header,main{max-width:1000px;margin:auto;padding:24px}.card{background:#151c33;border:1px solid #2a3557;border-radius:16px;padding:20px;margin:16px 0}button{background:#7c5cff;color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer}input,select{padding:10px;border-radius:8px;border:1px solid #445;width:100%;margin:6px 0 12px;background:#0e1430;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.bar{height:14px;background:#26304f;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#37d99a,#7c5cff)}code{word-break:break-all;color:#9fd}a{color:#9fd}.muted{color:#aab}li{margin:8px 0}</style></head><body>
-<header><h1>🚀 RescueRails</h1><p>Transparent donation rails for rescue &amp; food campaigns — every testnet donation is a Stellar payment whose <b>memo is the campaign ID</b>, so anyone can audit progress from the public Horizon ledger. No platform custody, no hidden spreadsheet.</p>
-<p class="muted">⚠️ Stellar <b>testnet only</b>. Test XLM has no monetary value. This demo never asks for a real secret key and never touches mainnet.</p></header>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#0b1020;color:#eef}header,main{max-width:1000px;margin:auto;padding:24px}.card{background:#151c33;border:1px solid #2a3557;border-radius:16px;padding:20px;margin:16px 0}button{background:#7c5cff;color:#fff;border:0;padding:11px 16px;border-radius:10px;cursor:pointer}input,select{padding:10px;border-radius:8px;border:1px solid #445;width:100%;margin:6px 0 12px;background:#0e1430;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.bar{height:14px;background:#26304f;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#37d99a,#7c5cff)}code{word-break:break-all;color:#9fd}a{color:#9fd}.muted{color:#aab}li{margin:8px 0}.warn{color:#ffd479}button.secondary{background:#26304f}@media print{header,main{display:none!important}#poster{display:block!important;color:#000;background:#fff}}#poster{display:none;padding:32px;text-align:center}#poster code{color:#333}</style></head><body>
+<header><h1>🚀 RescueRails</h1><p><button type="button" id="langBtn" class="secondary">اردو / Urdu</button></p><p id="tagline">Transparent donation rails for rescue &amp; food campaigns — every testnet donation is a Stellar payment whose <b>memo is the campaign ID</b>, so anyone can audit progress from the public Horizon ledger. No platform custody, no hidden spreadsheet.</p>
+<p class="muted" id="testnetWarn">⚠️ Stellar <b>testnet only</b>. Test XLM has no monetary value. This demo never asks for a real secret key and never touches mainnet.</p></header>
 <main>
 <section class="grid" id="campaigns"></section>
 <section class="card"><h2>1. Create a demo wallet (Friendbot)</h2><p>Generates a fresh testnet keypair in your browser and funds it with test XLM via Friendbot. Secret stays in this tab's memory only.</p>
 <button id="walletBtn">Create + fund testnet wallet</button><p id="walletOut"></p></section>
 <section class="card"><h2>2. Donate test XLM with campaign memo</h2>
 <label>Campaign</label><select id="campaignSel"></select>
-<label>Amount (test XLM)</label><input id="amount" type="number" value="25" min="1" max="1000">
+<label>Asset</label><select id="assetSel"><option value="XLM">Test XLM (native)</option><option value="USDC">USDC (Circle testnet issuer, trustline required)</option></select><label>Amount</label><input id="amount" type="number" value="25" min="1" max="1000"><p class="warn" id="assetWarn"></p>
 <label><input id="match" type="checkbox" style="width:auto"> Simulate brand match ×2 (second payment, memo suffix :MATCH)</label><br>
-<button id="donateBtn">Send testnet donation</button><p id="donateOut"></p></section>
+<button id="donateBtn">Send testnet donation</button><p id="donateOut"></p><div id="receiptOut"></div></section>
 <section class="card"><h2>3. Public ledger (live from Horizon testnet)</h2>
 <p>Reads payments to the selected campaign account directly from <code>horizon-testnet.stellar.org</code> and totals only memos matching the campaign.</p>
 <button id="ledgerBtn">Refresh ledger from Horizon</button><div id="ledgerOut"><p class="muted">Campaign cards include clearly labelled simulated seed entries so the demo is not empty; refresh to see live on-chain totals from Horizon, shown separately from the seed.</p></div></section>
+<section class="card"><h2>Match escrow (claimable balance, SEP-23)</h2>
+<p>A sponsor match can be locked as a Stellar <b>claimable balance</b> instead of a plain payment:
+the campaign can claim it <b>before</b> the expiry time, and the sponsor refund account can reclaim it
+<b>after</b> expiry if the goal is missed. Time predicates are enforced by the network, not by this page.
+Proof script: <code>scripts/claimable-escrow-proof.js</code> (fresh in-memory testnet keypairs, secrets never saved).
+<span id="escrowProof">Proven on testnet 2026-12-23: escrow create <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/a05ae5481bf3007aa8bcaf088e6d5943dc136435073e196c02fe73cfe8201a13">a05ae548…</a>, campaign claim <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/7b9dc46444b119b3cd7f632d701f9a5b5317c9f2051081bb3f191826eafa8c84">7b9dc464…</a>, expiry reclaim <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/3f4ded59ce48ead0b9875da903a71418d6bdc123681ee10492e4ca45c08ee416">3f4ded59…</a>.</span></p></section>
+<section id="poster"></section>
 <section class="card"><h2>Create a campaign</h2><label>Title</label><input id="newTitle" placeholder="e.g. Karachi cat shelter food">
 <label>Goal (test XLM)</label><input id="newGoal" type="number" value="500">
 <button id="createBtn">Create campaign (new Friendbot account)</button><p id="createOut"></p></section>
@@ -28,18 +35,112 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 function memoFor(id, match){ return ('RR:'+id+(match?':MATCH':'' )).slice(0,28); }
 function parseMemo(memo){ if(!memo||!memo.startsWith('RR:')) return null; const p=memo.slice(3).split(':'); return {campaign:p[0], match:p[1]==='MATCH'}; }
 function summarise(payments, campaignId){ let total=0,matched=0,count=0,donors=new Set();
-  for(const p of payments){ const m=parseMemo(p.memo); if(!m||m.campaign!==campaignId) continue;
+  for(const p of payments){ if(p.asset_type&&p.asset_type!=='native') continue; const m=parseMemo(p.memo); if(!m||m.campaign!==campaignId) continue;
     const a=parseFloat(p.amount)||0; total+=a; if(m.match)matched+=a; count++; if(p.from)donors.add(p.from); }
   return {total,matched,count,donors:donors.size}; }
 function progressPct(total,goal){ return goal>0?Math.min(100,Math.round(total/goal*100)):0; }
 // SEP-7 shareable payment link: any Stellar wallet can open/scan it and pre-fills
 // destination, amount and the campaign memo. network_passphrase pins it to testnet
 // so a wallet can never turn this demo link into a mainnet payment.
-function sep7Uri(campaign,amount){ const q=new URLSearchParams({destination:campaign.account,
+var ASSETS={
+ XLM:{code:'XLM',native:true,label:'Test XLM (native)'},
+ // Circle (Centre) testnet USDC issuer, verified on Horizon testnet 2026-12-23:
+ // issuer account home_domain is centre.io. Receiving USDC still needs a
+ // trustline on the destination account; the demo campaign account has none yet.
+ USDC:{code:'USDC',native:false,issuer:'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
+       label:'USDC (Circle testnet issuer, trustline required)'}};
+function sep7Uri(campaign,amount,assetKey){ const q=new URLSearchParams({destination:campaign.account,
   memo:memoFor(campaign.id,false),memo_type:'MEMO_TEXT',
   network_passphrase:'Test SDF Network ; September 2015'});
   const a=parseFloat(amount); if(a>0) q.set('amount',String(a));
+  const asset=ASSETS[assetKey||'XLM'];
+  if(asset&&!asset.native){ q.set('asset_code',asset.code); q.set('asset_issuer',asset.issuer); }
   return 'web+stellar:pay?'+q.toString(); }
+function parseSep7Uri(uri){ if(!uri||!uri.startsWith('web+stellar:pay?')) return null;
+  const q=new URLSearchParams(uri.split('?')[1]);
+  return {destination:q.get('destination'),amount:q.get('amount'),memo:q.get('memo'),
+    memo_type:q.get('memo_type'),network_passphrase:q.get('network_passphrase'),
+    asset_code:q.get('asset_code'),asset_issuer:q.get('asset_issuer')}; }
+function assetKeyOfPayment(p){ if(!p.asset_type||p.asset_type==='native') return 'XLM';
+  if(p.asset_code==='USDC'&&p.asset_issuer===ASSETS.USDC.issuer) return 'USDC';
+  return (p.asset_code||'OTHER')+':'+String(p.asset_issuer||'').slice(0,8); } // same code, other issuer = different asset, never merged
+function summariseByAsset(payments,campaignId){ const out={};
+  for(const p of payments){ const m=parseMemo(p.memo); if(!m||m.campaign!==campaignId) continue;
+    const k=assetKeyOfPayment(p); out[k]=out[k]||{total:0,matched:0,count:0,donors:new Set()};
+    const a=parseFloat(p.amount)||0; out[k].total+=a; if(m.match)out[k].matched+=a;
+    out[k].count++; if(p.from)out[k].donors.add(p.from); }
+  for(const k in out) out[k].donors=out[k].donors.size; return out; }
+// --- Muxed accounts (SEP-27): pure-JS M-address encode/decode, no SDK needed.
+// Payload = version byte 0x60 ('M') + 32-byte ed25519 key + uint64 id (BE),
+// base32 (RFC 4648, no padding) with CRC16-XModem checksum appended (LE).
+var B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function crc16(bytes){ let crc=0; for(const b of bytes){ crc^=b<<8;
+  for(let i=0;i<8;i++) crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1); crc&=0xffff; } return crc; }
+function b32encode(bytes){ let bits=0,val=0,out='';
+  for(const b of bytes){ val=(val<<8)|b; bits+=8;
+    while(bits>=5){ out+=B32[(val>>>(bits-5))&31]; bits-=5; } }
+  if(bits>0) out+=B32[(val<<(5-bits))&31]; return out; }
+function b32decode(str){ let bits=0,val=0; const out=[];
+  for(const ch of str){ const i=B32.indexOf(ch); if(i<0) throw new Error('bad base32 char');
+    val=(val<<5)|i; bits+=5; if(bits>=8){ out.push((val>>>(bits-8))&255); bits-=8; } }
+  return out; }
+function strKeyDecode(str,versionByte){ const raw=b32decode(str);
+  if(raw.length<3||raw[0]!==versionByte) throw new Error('bad version byte');
+  const body=raw.slice(0,-2), crc=crc16(body);
+  if(raw[raw.length-2]!==(crc&255)||raw[raw.length-1]!==((crc>>8)&255))
+    throw new Error('bad checksum'); return body.slice(1); }
+function strKeyEncode(versionByte,payload){ const body=[versionByte,...payload];
+  const crc=crc16(body); return b32encode([...body,crc&255,(crc>>8)&255]); }
+function muxedAddress(account,id){ const key=strKeyDecode(account,0x30); // 'G' = 6<<3
+  if(key.length!==32) throw new Error('bad account key length');
+  let n=BigInt(id); if(n<0n||n>18446744073709551615n) throw new Error('muxed id out of range');
+  const idBytes=[]; for(let i=0;i<8;i++){ idBytes.unshift(Number(n&255n)); n>>=8n; }
+  return strKeyEncode(0x60,[...key,...idBytes]); } // 'M' = 12<<3
+function parseMuxedAddress(addr){ const payload=strKeyDecode(addr,0x60);
+  if(payload.length!==40) throw new Error('bad muxed payload length');
+  const account=strKeyEncode(0x30,payload.slice(0,32));
+  let id=0n; for(const b of payload.slice(32)) id=(id<<8n)|BigInt(b);
+  return {account,id:id.toString()}; }
+// --- Claimable-balance match escrow (SEP-23) predicate description/state.
+function escrowClaimants(campaignAccount,refundAccount,expiryUnix){
+  return [{destination:campaignAccount,predicate:'beforeAbsoluteTime('+expiryUnix+')',
+           meaning:'campaign can claim before expiry'},
+          {destination:refundAccount,predicate:'not(beforeAbsoluteTime('+expiryUnix+'))',
+           meaning:'sponsor refund account can reclaim at/after expiry'}]; }
+function escrowState(nowUnix,expiryUnix,claimed,reclaimed){
+  if(claimed) return 'claimed'; if(reclaimed) return 'reclaimed';
+  return nowUnix<expiryUnix?'claimable-by-campaign':'reclaimable-by-sponsor'; }
+// --- Horizon pagination: follow _links.next until exhausted, dedupe, cap pages.
+async function fetchAllPages(fetchJson,firstUrl,maxPages){ const cap=maxPages||10;
+  const seen=new Set(),records=[]; let url=firstUrl,pages=0;
+  while(url&&pages<cap){ const data=await fetchJson(url); pages++;
+    const recs=(data&&data._embedded&&data._embedded.records)||[];
+    for(const r of recs){ const k=r.paging_token||r.id||r.hash;
+      if(k&&seen.has(k)) continue; if(k)seen.add(k); records.push(r); }
+    const next=data&&data._links&&data._links.next&&data._links.next.href;
+    if(!next||next===url||recs.length===0) break; url=next; }
+  return {records,pages,truncated:pages>=cap}; }
+// --- i18n: key UI strings, English default, Urdu toggle.
+var I18N={en:{tagline:'Transparent donation rails for rescue & food campaigns — every testnet donation is a Stellar payment whose memo is the campaign ID, so anyone can audit progress from the public Horizon ledger. No platform custody, no hidden spreadsheet.',
+  testnetWarn:'⚠️ Stellar testnet only. Test XLM has no monetary value. This demo never asks for a real secret key and never touches mainnet.',
+  share:'Share / donate from any Stellar wallet (SEP-7, testnet):',amount:'Amount',
+  onchain:'on-chain (Horizon) only',simulated:'simulated seed entries shown separately in the ledger, not counted above',
+  poster:'Print poster',muxed:'Muxed address (SEP-27, memo fallback retained)'},
+ ur:{tagline:'ریسکیو اور خوراک مہمات کے لیے شفاف عطیہ نظام — ہر ٹیسٹ نیٹ عطیہ Stellar ادائیگی ہے جس کا میمو مہم کی شناخت ہے، تاکہ کوئی بھی عوامی Horizon لیجر سے پیش رفت جانچ سکے۔',
+  testnetWarn:'⚠️ صرف Stellar ٹیسٹ نیٹ۔ ٹیسٹ XLM کی کوئی مالی قدر نہیں۔ یہ ڈیمو اصل خفیہ کلید نہیں مانگتا اور مین نیٹ کو نہیں چھوتا۔',
+  share:'کسی بھی Stellar والیٹ سے عطیہ کریں (SEP-7، ٹیسٹ نیٹ):',amount:'رقم',
+  onchain:'صرف آن چین (Horizon)',simulated:'فرضی سیڈ اندراج لیجر میں الگ دکھائے گئے ہیں، اوپر شمار نہیں',
+  poster:'پوسٹر چھاپیں',muxed:'مکسڈ ایڈریس (SEP-27، میمو متبادل موجود)'}};
+var LANG='en';
+function t(key){ return (I18N[LANG]&&I18N[LANG][key])||I18N.en[key]||key; }
+function receiptText(campaign,amount,assetKey,txHash){
+  return 'RescueRails donation receipt (Stellar testnet)\nCampaign: '+campaign.title+
+   '\nMemo: '+memoFor(campaign.id,false)+'\nAmount: '+amount+' '+(assetKey||'XLM')+
+   '\nTransaction: https://stellar.expert/explorer/testnet/tx/'+txHash+
+   '\nTestnet only — test assets have no monetary value.'; }
+function posterText(campaign,uri){ return campaign.title+'\nScan to donate (Stellar testnet)\n'+
+  'Goal: '+campaign.goal+' test XLM · Memo: '+memoFor(campaign.id,false)+'\n'+uri; }
+
 // Simulated seed entries so the board/ledger are not empty before the first real
 // testnet donation lands. These are OFF-CHAIN examples, always labelled SIMULATED
 // in the UI and never counted as on-chain proof; Horizon data is shown separately.
@@ -52,70 +153,110 @@ function seedFor(id){ return SEED_LEDGER.filter(s=>s.campaign===id)
   .reduce((t,s)=>t+s.amount,0); }
 // Demo campaigns: destination is a public testnet account; replace with your own via Create campaign.
 let campaigns=[
- {id:'milo-rescue',title:'🐱 Milo — long-stay cat rescue',goal:500,account:'GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK',raised:0},
- {id:'lahore-food',title:'🍞 Lahore surplus-food rescue',goal:1000,account:'GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK',raised:0},
- {id:'senior-dogs',title:'🐶 Senior dogs medical fund',goal:750,account:'GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK',raised:0}];
+ {id:'milo-rescue',title:'🐱 Milo — long-stay cat rescue',goal:500,muxedId:1,account:'GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK',raised:0},
+ {id:'lahore-food',title:'🍞 Lahore surplus-food rescue',goal:1000,muxedId:2,account:'GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK',raised:0},
+ {id:'senior-dogs',title:'🐶 Senior dogs medical fund',goal:750,muxedId:3,account:'GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK',raised:0}];
 let wallet=null;
 const $=id=>document.getElementById(id);
 function render(){ $('campaigns').innerHTML=campaigns.map(c=>{ const seed=seedFor(c.id),shown=c.raised; // headline/progress = on-chain only; seed never counted
   return `<article class="card"><h3>${c.title}</h3>
- <p class="muted">Memo: <code>RR:${c.id}</code><br>Account: <code>${c.account}</code></p>
+ <p class="muted">Memo: <code>RR:${c.id}</code><br>Account: <code>${c.account}</code><br>${t('muxed')}: <code>${muxedAddress(c.account,c.muxedId||1)}</code></p>
  <div class="bar"><i style="width:${progressPct(shown,c.goal)}%"></i></div>
  <p><b>${shown.toFixed(2)}</b> / ${c.goal} test XLM (${progressPct(shown,c.goal)}%)<br>
- <span class="muted">on-chain (Horizon) only — plus ${seed.toFixed(2)} simulated seed entries shown separately in the ledger, not counted above</span></p>
- <p><b>Share / donate from any Stellar wallet (SEP-7, testnet):</b></p>
- <label>Amount (test XLM)</label><input type="number" min="1" max="1000" value="25" data-sep7-amount="${c.id}">
+ <span class="muted">${t('onchain')} — plus ${seed.toFixed(2)} ${t('simulated')}</span></p>
+ <p><b>${t('share')}</b></p>
+ <label>${t('amount')}</label><input type="number" min="1" max="1000" value="25" data-sep7-amount="${c.id}"><label>Asset</label><select data-sep7-asset="${c.id}"><option value="XLM">Test XLM</option><option value="USDC">USDC (testnet, trustline required)</option></select><p class="warn" data-asset-warn="${c.id}"></p>
  <p><a href="${sep7Uri(c,25)}" data-sep7-link="${c.id}">Open SEP-7 donation link</a>
- <button type="button" data-sep7-copy="${c.id}">Copy link</button></p>
+ <button type="button" data-sep7-copy="${c.id}">Copy link</button> <button type="button" class="secondary" data-poster="${c.id}">${t('poster')}</button></p>
  <div data-sep7-qr="${c.id}" style="background:#fff;border-radius:8px;padding:8px;width:196px"></div>
  <p class="muted"><code data-sep7-text="${c.id}">${sep7Uri(c,25)}</code></p></article>`; }).join('');
  $('campaignSel').innerHTML=campaigns.map(c=>`<option value="${c.id}">${c.title}</option>`).join('');
  campaigns.forEach(c=>{ const amt=document.querySelector(`[data-sep7-amount="${c.id}"]`);
-  const update=()=>{ const uri=sep7Uri(c,amt.value);
+  const assetSel=document.querySelector(`[data-sep7-asset="${c.id}"]`);
+  const update=()=>{ const uri=sep7Uri(c,amt.value,assetSel.value);
+    document.querySelector(`[data-asset-warn="${c.id}"]`).textContent=
+      assetSel.value==='USDC'?'USDC needs a trustline on the destination account and USDC in your wallet; totals are tracked separately from XLM.':'';
     document.querySelector(`[data-sep7-link="${c.id}"]`).href=uri;
     document.querySelector(`[data-sep7-text="${c.id}"]`).textContent=uri;
     const qrEl=document.querySelector(`[data-sep7-qr="${c.id}"]`);
     if(window.QRCode&&qrEl){ qrEl.innerHTML='';
       try{ new QRCode(qrEl,{text:uri,width:180,height:180,correctLevel:QRCode.CorrectLevel.L}); }
       catch(_){ qrEl.textContent='QR unavailable — use the link above'; } } };
-  amt.oninput=update; update();
+  amt.oninput=update; assetSel.onchange=update; update();
   document.querySelector(`[data-sep7-copy="${c.id}"]`).onclick=async e=>{
-    try{ await navigator.clipboard.writeText(sep7Uri(c,amt.value)); e.target.textContent='Copied ✓'; }
-    catch(_){ e.target.textContent='Copy failed — select link text'; } }; }); }
+    try{ await navigator.clipboard.writeText(sep7Uri(c,amt.value,assetSel.value)); e.target.textContent='Copied ✓'; }
+    catch(_){ e.target.textContent='Copy failed — select link text'; } };
+  document.querySelector(`[data-poster="${c.id}"]`).onclick=()=>{ const uri=sep7Uri(c,amt.value,assetSel.value);
+    $('poster').innerHTML='<h1>🚀 RescueRails</h1><h2>'+c.title+'</h2><p>Scan to donate (Stellar testnet)</p>'
+     +'<div id="posterQr" style="width:260px;margin:16px auto"></div>'
+     +'<p>Goal: '+c.goal+' test XLM · Memo: <code>'+memoFor(c.id,false)+'</code></p>'
+     +'<p><code>'+uri+'</code></p><p>Testnet only — test assets have no monetary value.</p>';
+    if(window.QRCode){ try{ new QRCode($('posterQr'),{text:uri,width:260,height:260,correctLevel:QRCode.CorrectLevel.L}); }catch(_){} }
+    window.print(); }; }); }
 async function friendbot(pub){ const r=await fetch('https://friendbot.stellar.org?addr='+encodeURIComponent(pub)); if(!r.ok) throw new Error('Friendbot '+r.status); return r.json(); }
 $('walletBtn').onclick=async()=>{ try{ wallet=StellarSdk.Keypair.random(); $('walletOut').textContent='Funding…';
  await friendbot(wallet.publicKey());
  $('walletOut').innerHTML='Wallet ready: <code>'+wallet.publicKey()+'</code><br><a target="_blank" href="https://stellar.expert/explorer/testnet/account/'+wallet.publicKey()+'">View on Stellar Expert (testnet)</a>'; }
  catch(e){ $('walletOut').textContent='Error: '+e.message; } };
-async function pay(campaign,amount,match){ const server=new StellarSdk.Horizon.Server('https://horizon-testnet.stellar.org');
+async function pay(campaign,amount,match,assetKey){ const server=new StellarSdk.Horizon.Server('https://horizon-testnet.stellar.org');
+ const asset=(assetKey==='USDC')?new StellarSdk.Asset(ASSETS.USDC.code,ASSETS.USDC.issuer):StellarSdk.Asset.native();
+ if(assetKey==='USDC'){ const dest=await server.loadAccount(campaign.account);
+   const hasTrust=dest.balances.some(b=>b.asset_code==='USDC'&&b.asset_issuer===ASSETS.USDC.issuer);
+   if(!hasTrust) throw new Error('Destination account has no USDC trustline yet — USDC donation would fail on-chain. Use test XLM, or add the trustline first (scripts/usdc-trustline-proof.js).'); }
  const acc=await server.loadAccount(wallet.publicKey());
  const tx=new StellarSdk.TransactionBuilder(acc,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
-  .addOperation(StellarSdk.Operation.payment({destination:campaign.account,asset:StellarSdk.Asset.native(),amount:String(amount)}))
+  .addOperation(StellarSdk.Operation.payment({destination:campaign.account,asset,amount:String(amount)}))
   .addMemo(StellarSdk.Memo.text(memoFor(campaign.id,match))).setTimeout(60).build();
  tx.sign(wallet); return server.submitTransaction(tx); }
 $('donateBtn').onclick=async()=>{ if(!wallet){$('donateOut').textContent='Create a wallet first.';return;}
  const c=campaigns.find(x=>x.id===$('campaignSel').value), amt=parseFloat($('amount').value);
- try{ $('donateOut').textContent='Submitting to testnet…'; const r1=await pay(c,amt,false); let html='Donation tx: <code>'+r1.hash+'</code>';
-  if($('match').checked){ const r2=await pay(c,amt,true); html+='<br>Match tx: <code>'+r2.hash+'</code>'; }
-  $('donateOut').innerHTML=html+'<br><a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+r1.hash+'">Verify on explorer</a>'; refreshLedger(); }
+ try{ $('donateOut').textContent='Submitting to testnet…'; const assetKey=$('assetSel').value; const r1=await pay(c,amt,false,assetKey); let html='Donation tx: <code>'+r1.hash+'</code>';
+  if($('match').checked){ const r2=await pay(c,amt,true,assetKey); html+='<br>Match tx: <code>'+r2.hash+'</code>'; }
+  $('donateOut').innerHTML=html+'<br><a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+r1.hash+'">Verify on explorer</a>';
+  const receipt=receiptText(c,amt,assetKey,r1.hash);
+  $('receiptOut').innerHTML='<h3>Donor receipt / share card</h3><pre style="white-space:pre-wrap">'+receipt+'</pre><button type="button" id="copyReceipt">Copy receipt</button>';
+  $('copyReceipt').onclick=async e=>{ try{ await navigator.clipboard.writeText(receipt); e.target.textContent='Copied ✓'; }catch(_){ e.target.textContent='Copy failed'; } };
+  refreshLedger(); }
  catch(e){ $('donateOut').textContent='Error: '+(e.response?.data?.extras?.result_codes?.transaction||e.message); } };
 async function refreshLedger(){ const c=campaigns.find(x=>x.id===$('campaignSel').value);
- try{ const [payRes,txRes]=await Promise.all([
-   fetch(`https://horizon-testnet.stellar.org/accounts/${c.account}/payments?limit=100&order=desc`).then(r=>r.json()),
-   fetch(`https://horizon-testnet.stellar.org/accounts/${c.account}/transactions?limit=100&order=desc`).then(r=>r.json())]);
-  const memoByHash={}; (txRes._embedded?.records||[]).forEach(t=>memoByHash[t.hash]=t.memo);
-  const payments=(payRes._embedded?.records||[]).filter(p=>p.type==='payment').map(p=>({amount:p.amount,from:p.from,memo:memoByHash[p.transaction_hash],hash:p.transaction_hash}));
+ $('ledgerOut').innerHTML='<p class="muted">Loading ledger from Horizon testnet…</p>';
+ try{ const fetchJson=async url=>{ const r=await fetch(url);
+     if(!r.ok) throw new Error('Horizon HTTP '+r.status); return r.json(); };
+  const base='https://horizon-testnet.stellar.org/accounts/'+c.account;
+  const [payPages,txPages]=await Promise.all([
+   fetchAllPages(fetchJson,base+'/payments?limit=100&order=desc',10),
+   fetchAllPages(fetchJson,base+'/transactions?limit=100&order=desc',10)]);
+  const memoByHash={}; txPages.records.forEach(t=>memoByHash[t.hash]=t.memo);
+  const payments=payPages.records.filter(p=>p.type==='payment').map(p=>({amount:p.amount,from:p.from,
+    memo:memoByHash[p.transaction_hash],hash:p.transaction_hash,
+    asset_type:p.asset_type,asset_code:p.asset_code,asset_issuer:p.asset_issuer}));
   const s=summarise(payments,c.id); c.raised=s.total; render(); $('campaignSel').value=c.id;
+  const byAsset=summariseByAsset(payments,c.id);
+  const assetLine=Object.keys(byAsset).sort().map(k=>k+': '+byAsset[k].total.toFixed(2)+
+    ' ('+byAsset[k].count+' donations, '+byAsset[k].matched.toFixed(2)+' matched)').join(' · ');
   const seeds=SEED_LEDGER.filter(x=>x.campaign===c.id);
-  $('ledgerOut').innerHTML=`<p><b>${s.total.toFixed(2)} test XLM on-chain</b> from ${s.count} donations · ${s.donors} donors · ${s.matched.toFixed(2)} matched</p><ul>`+
-   payments.filter(p=>parseMemo(p.memo)?.campaign===c.id).map(p=>`<li>${p.amount} XLM · memo <code>${p.memo}</code> · <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/${p.hash}">tx</a></li>`).join('')+
-   seeds.map(x=>`<li>${x.amount.toFixed(2)} XLM · memo <code>${memoFor(c.id,x.match)}</code> · <b>SIMULATED seed entry (off-chain example, not a transaction)</b></li>`).join('')+'</ul>';
- }catch(e){ $('ledgerOut').textContent='Horizon error: '+e.message; } }
+  const mine=payments.filter(p=>parseMemo(p.memo)?.campaign===c.id);
+  $('ledgerOut').innerHTML=`<p><b>${s.total.toFixed(2)} test XLM on-chain</b> from ${s.count} donations · ${s.donors} donors · ${s.matched.toFixed(2)} matched</p>`
+   +`<p class="muted">Per-asset totals (never mixed): ${assetLine||'none yet'}${(payPages.truncated||txPages.truncated)?' · showing first 1000 records (pagination cap)':''}</p>`
+   +(mine.length?'<ul>'+mine.map(p=>`<li>${p.amount} ${assetKeyOfPayment(p)} · memo <code>${p.memo}</code> · <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/${p.hash}">tx</a> <button type="button" class="secondary" data-receipt="${p.hash}" data-amount="${p.amount}" data-asset="${assetKeyOfPayment(p)}">Copy receipt</button></li>`).join('')+'</ul>'
+     :'<p class="muted">No on-chain donations for this campaign yet — scan the SEP-7 QR above to make the first testnet donation.</p>')
+   +(seeds.length?'<ul>'+seeds.map(x=>`<li>${x.amount.toFixed(2)} XLM · memo <code>${memoFor(c.id,x.match)}</code> · <b>SIMULATED seed entry (off-chain example, not a transaction)</b></li>`).join('')+'</ul>':'');
+  document.querySelectorAll('[data-receipt]').forEach(btn=>{ btn.onclick=async()=>{
+    const text=receiptText(c,btn.dataset.amount,btn.dataset.asset,btn.dataset.receipt);
+    try{ await navigator.clipboard.writeText(text); btn.textContent='Copied ✓'; }
+    catch(_){ btn.textContent='Copy failed'; } }; });
+ }catch(e){ $('ledgerOut').innerHTML='<p class="warn">Could not load the Horizon ledger: '+e.message+
+   '</p><button type="button" id="ledgerRetry">Retry</button>';
+  $('ledgerRetry').onclick=refreshLedger; } }
+$('assetSel').onchange=()=>{ $('assetWarn').textContent=$('assetSel').value==='USDC'?'USDC (Circle testnet issuer) needs a destination trustline + USDC balance in your wallet; per-asset totals stay separate from XLM.':''; };
 $('ledgerBtn').onclick=refreshLedger;
 $('createBtn').onclick=async()=>{ try{ const kp=StellarSdk.Keypair.random(); await friendbot(kp.publicKey());
  const id=$('newTitle').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,20)||'campaign-'+Date.now()%10000;
- campaigns.push({id,title:$('newTitle').value||id,goal:parseFloat($('newGoal').value)||500,account:kp.publicKey(),raised:0}); render();
+ campaigns.push({id,muxedId:campaigns.length+1,title:$('newTitle').value||id,goal:parseFloat($('newGoal').value)||500,account:kp.publicKey(),raised:0}); render();
  $('createOut').innerHTML='Campaign <code>RR:'+id+'</code> account <code>'+kp.publicKey()+'</code> funded on testnet. Save the secret securely if you will operate it — shown once: <code>'+kp.secret()+'</code>'; }
  catch(e){ $('createOut').textContent='Error: '+e.message; } };
+$('langBtn').onclick=()=>{ LANG=(LANG==='en')?'ur':'en';
+  document.documentElement.lang=(LANG==='ur')?'ur':'en';
+  $('tagline').textContent=t('tagline'); $('testnetWarn').textContent=t('testnetWarn'); render(); };
 render(); refreshLedger(); // auto-load live Horizon totals so first view/screenshot shows real on-chain progress
 </script></body></html>

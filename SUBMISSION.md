@@ -47,15 +47,21 @@ payment/ledger layer is original hackathon work, as the rules require.
 - BUIDL: https://dorahacks.io/build/54969
 - GitHub repo: https://github.com/syniack/rescuerails
 - Live demo: https://syniack.github.io/rescuerails
-- Demo video: https://youtu.be/rT9zmLDYAa0
+- Demo video: https://youtu.be/0aEdGjneSKI (76s E2E, public; desktop QR → Lobstr scan → Payment sent → ledger 75 → 100. Old 68s pre-SEP-7 video https://youtu.be/rT9zmLDYAa0 is superseded, do not use)
 - Testnet campaign account: GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK
   (https://stellar.expert/explorer/testnet/account/GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK)
-- Proof transactions (Stellar testnet, run 2026-12-22, both verified
-  successful on Horizon):
-  - Donation, 25 test XLM, memo `RR:milo-rescue`:
+- Proof transactions (Stellar testnet, all verified successful on Horizon;
+  Milo total 100 / 500 test XLM (20%), 4 donations, 2 donors, 25 matched):
+  - Donation, 25 test XLM, memo `RR:milo-rescue` (2026-12-22):
     [`08fb3e764209f393543a3c5f3527f46ebbb3f9c52f9beadb9cf2c0af7b98ea1f`](https://stellar.expert/explorer/testnet/tx/08fb3e764209f393543a3c5f3527f46ebbb3f9c52f9beadb9cf2c0af7b98ea1f)
-  - Brand match, 25 test XLM, memo `RR:milo-rescue:MATCH`:
+  - Brand match, 25 test XLM, memo `RR:milo-rescue:MATCH` (2026-12-22):
     [`aaf361ed5877e86f778d368f6e0160bfec417a719e42c160f6df63d2432ecac4`](https://stellar.expert/explorer/testnet/tx/aaf361ed5877e86f778d368f6e0160bfec417a719e42c160f6df63d2432ecac4)
+  - Wallet donation via SEP-7 QR scan in Lobstr mobile, 25 test XLM, memo
+    `RR:milo-rescue` (2026-12-23):
+    [`187ccaf9b7482bdf5e59949a8dddfe135dd985978ef5bfa5a4a8f6e3c44b5e89`](https://stellar.expert/explorer/testnet/tx/187ccaf9b7482bdf5e59949a8dddfe135dd985978ef5bfa5a4a8f6e3c44b5e89)
+  - E2E video wallet donation via SEP-7 QR scan in Lobstr mobile, 25 test XLM,
+    memo `RR:milo-rescue` (2026-12-23, shown in demo video, ledger 75 → 100):
+    [`8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9`](https://stellar.expert/explorer/testnet/tx/8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9)
 
 ## Honest scope
 
@@ -64,8 +70,34 @@ are separated by memo (the accounting model being proven); created campaigns get
 their own accounts. Match is simulated by a second labelled payment. Seed ledger
 entries are simulated off-chain examples, labelled as such everywhere they
 appear; on-chain totals come only from Horizon. Production path: verified
-operators, USDC-on-Stellar goals, milestone release, receipts.
+operators, milestone release, tax receipts.
 
 ## Team
 
 Solo — Syed Turab Ali (syniack), Pakistan.
+
+## Gap fixes 2026-12-23 night (in publish package 2026-12-24, pending push + BUIDL update)
+
+- Claimable-balance match escrow (SEP-23) proven on testnet, both paths:
+  create `a05ae5481bf3007aa8bcaf088e6d5943dc136435073e196c02fe73cfe8201a13`,
+  campaign claim `7b9dc46444b119b3cd7f632d701f9a5b5317c9f2051081bb3f191826eafa8c84`,
+  expiry reclaim `3f4ded59ce48ead0b9875da903a71418d6bdc123681ee10492e4ca45c08ee416`
+  (script `scripts/claimable-escrow-proof.js`; not counted in Milo 100/500).
+- USDC testnet option: SEP-7 asset params with Circle/Centre testnet issuer
+  `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` (Horizon-verified
+  `home_domain` centre.io), per-asset totals, trustline pre-check; trustline
+  proven on fresh account, tx
+  `a3a3144554f66cca2471f65d5924168c7d9983fba7188afe612b20aec65ee52e`.
+  No USDC payment claimed yet.
+- Muxed address per campaign (SEP-27, pure JS, SDK test vectors), memo fallback.
+- Horizon pagination, loading/empty/error states, 4 test files + CI + secret scan.
+- Printable QR poster, donor receipt/share card, English/Urdu toggle.
+- Screenshots retaken 2026-12-24 at Milo 100.00/500 (20%)
+  (`screenshots/campaigns-sep7.png` 1280×1600, `screenshots/mobile-sep7.png`
+  430×1700; local build in headless Chromium, harness fed real Horizon JSON
+  fetched seconds before capture because the VM browser cannot reach Horizon
+  directly — shipped `index.html` unchanged).
+- Pending before deadline: push publish package to repo/Pages, BUIDL update
+  (video URL above + 100/500 + gap fixes + new screenshots), other-AI QA
+  re-review. Live demo still previous build until pushed — do not claim these
+  features live before then.
