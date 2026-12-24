@@ -7,7 +7,8 @@
     "test": "node tests/run-all.js",
     "proof:donation": "node scripts/proof-testnet.js",
     "proof:escrow": "node scripts/claimable-escrow-proof.js",
-    "proof:usdc-trustline": "node scripts/usdc-trustline-proof.js"
+    "proof:usdc-trustline": "node scripts/usdc-trustline-proof.js",
+    "proof:usdc-payment": "node scripts/usdc-payment-proof.js"
   },
   "devDependencies": {
     "@stellar/stellar-sdk": "13.3.0"

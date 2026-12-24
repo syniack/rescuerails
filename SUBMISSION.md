@@ -76,28 +76,35 @@ operators, milestone release, tax receipts.
 
 Solo — Syed Turab Ali (syniack), Pakistan.
 
-## Gap fixes 2026-12-23 night (in publish package 2026-12-24, pending push + BUIDL update)
+## Escrow, USDC (experimental), muxed accounts, posters
 
-- Claimable-balance match escrow (SEP-23) proven on testnet, both paths:
+- Claimable-balance match escrow (CAP-23) proven on testnet, both paths:
   create `a05ae5481bf3007aa8bcaf088e6d5943dc136435073e196c02fe73cfe8201a13`,
   campaign claim `7b9dc46444b119b3cd7f632d701f9a5b5317c9f2051081bb3f191826eafa8c84`,
   expiry reclaim `3f4ded59ce48ead0b9875da903a71418d6bdc123681ee10492e4ca45c08ee416`
-  (script `scripts/claimable-escrow-proof.js`; not counted in Milo 100/500).
-- USDC testnet option: SEP-7 asset params with Circle/Centre testnet issuer
+  (script `scripts/claimable-escrow-proof.js`; also wired into the page —
+  create escrow from the demo wallet, pending escrow read live from Horizon
+  `/claimable_balances` and shown separately, in-tab claim for campaigns
+  created in-tab, sponsor reclaim after expiry; not counted in Milo 100/500
+  until claimed).
+- USDC testnet option (experimental): SEP-7 asset params with Circle/Centre testnet issuer
   `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` (Horizon-verified
   `home_domain` centre.io), per-asset totals, trustline pre-check; trustline
   proven on fresh account, tx
-  `a3a3144554f66cca2471f65d5924168c7d9983fba7188afe612b20aec65ee52e`.
-  No USDC payment claimed yet.
-- Muxed address per campaign (SEP-27, pure JS, SDK test vectors), memo fallback.
-- Horizon pagination, loading/empty/error states, 4 test files + CI + secret scan.
-- Printable QR poster, donor receipt/share card, English/Urdu toggle.
+  `a3a3144554f66cca2471f65d5924168c7d9983fba7188afe612b20aec65ee52e`;
+  full USDC payment proven 2026-12-24 via testnet DEX path payment
+  (`scripts/usdc-payment-proof.js`): DEX buy
+  `1909fda2f55879df0f15bdeb3d934bf89fac793f767e57cc175e263b5c1a2045`,
+  1 USDC donation memo `RR:milo-rescue`
+  `937802138a5c63f7b05951af42b2c421c2c35184d1902247b8bf811cf125c8c1`.
+  Seeded demo account has no USDC trustline yet, hence experimental label.
+- Muxed address per campaign (CAP-27, pure JS, SDK test vectors), memo fallback.
+- Ledger: single paginated `join=transactions` fetch, inflow-only counting
+  (`to`/`to_muxed`), stroops BigInt math, escaped titles/memos, 19-char slug
+  cap; loading/empty/error states, 5 test files + CI + secret scan.
+- Printable QR poster, donor receipt/share card (includes match tx), English/Urdu toggle with RTL.
 - Screenshots retaken 2026-12-24 at Milo 100.00/500 (20%)
-  (`screenshots/campaigns-sep7.png` 1280×1600, `screenshots/mobile-sep7.png`
-  430×1700; local build in headless Chromium, harness fed real Horizon JSON
-  fetched seconds before capture because the VM browser cannot reach Horizon
-  directly — shipped `index.html` unchanged).
-- Pending before deadline: push publish package to repo/Pages, BUIDL update
-  (video URL above + 100/500 + gap fixes + new screenshots), other-AI QA
-  re-review. Live demo still previous build until pushed — do not claim these
-  features live before then.
+  (`screenshots/campaigns-sep7.png`, `screenshots/mobile-sep7.png`;
+  headless Chromium, harness fed real Horizon JSON fetched seconds before
+  capture because the capture VM cannot reach Horizon directly — shipped
+  `index.html` unchanged).

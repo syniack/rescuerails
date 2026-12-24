@@ -53,7 +53,7 @@ with a verifiable transaction hash.
 node tests/run-all.js
 ```
 
-Four test files, no install needed: memo encoding (28-byte limit) + parsing,
+Five test files, no install needed: memo encoding (28-byte limit) + parsing,
 ledger summarisation, SEP-7 URI construction **and parse round-trip** (the QR
 payload), per-asset totals that never mix XLM/USDC or same-code-other-issuer
 assets, muxed-address encode/decode against Stellar SDK test vectors,
@@ -118,18 +118,15 @@ card fees would eat are viable on these rails.
 
 MIT
 
-## Gap fixes landed locally 2026-12-23 night (in publish package, pending push)
+## Match escrow, USDC (experimental), muxed accounts, posters
 
-Implemented after competitor review and packaged 2026-12-24 for GitHub push;
-live demo/repo still show the previous build until that push lands. Nothing
-below is claimed live yet. Demo video is public: https://youtu.be/0aEdGjneSKI . Screenshots in
-`screenshots/` retaken 2026-12-24 showing Milo 100.00/500 (20%) — captured
-from the local build in headless Chromium; the VM browser cannot reach
-Horizon directly, so the capture harness fed the page real Horizon
-payments/transactions JSON fetched via curl seconds before capture (shipped
-`index.html` unchanged; totals computed by the page's own ledger code).
+Demo video is public: https://youtu.be/0aEdGjneSKI . Screenshots in
+`screenshots/` show Milo 100.00/500 (20%), captured in headless Chromium with
+real Horizon JSON fetched seconds before capture (the capture VM cannot reach
+Horizon directly; shipped `index.html` unchanged, totals computed by the
+page's own ledger code).
 
-- **Claimable-balance match escrow (SEP-23)** — `scripts/claimable-escrow-proof.js`
+- **Claimable-balance match escrow (CAP-23)** — `scripts/claimable-escrow-proof.js`
   locks a sponsor match as a claimable balance: campaign claims before expiry
   (`predicateBeforeAbsoluteTime`), sponsor refund account reclaims after expiry
   (`not(beforeAbsoluteTime)`). **Both paths proven on testnet 2026-12-23** with
@@ -141,10 +138,15 @@ payments/transactions JSON fetched via curl seconds before capture (shipped
   - Public accounts: sponsor `GCDJEV2AUNHGDX5OFAF5YZPEZGCAYW4GUQRSLHSZYPCXV7AZLRKYD2XT`,
     campaign `GCD6OQDKB5SWLCL3MM4F6GULMXROXRZ77NP3PRNOZX4APQARLY4BIY2O`,
     refund `GBWDDU2UEHMELMX34AP6VOUKLT3BKDH3FAFYVYJN3IMAULV464HWTSJR`.
-    Escrow is proven as a mechanism + script + in-page explainer; it is not yet
-    wired into the donation form, and escrow amounts are not counted in the
-    Milo 100/500 total.
-- **USDC testnet option** — asset selector on cards + donation form; SEP-7 URIs
+    Escrow is also wired into the page: tick "Lock the match in
+    claimable-balance escrow" (or use the escrow section) and the demo wallet
+    creates a CAP-23 claimable balance for the selected campaign with a chosen
+    expiry; pending escrow is read live from Horizon `/claimable_balances`
+    and shown separately, never counted in raised totals until claimed.
+    Claiming in-tab works for campaigns created in the same tab (keypair in
+    tab memory only, never persisted); seeded demo campaigns must be claimed
+    by their operator. After expiry the sponsor wallet can reclaim in-tab.
+- **USDC testnet option (experimental)** — asset selector on cards + donation form; SEP-7 URIs
   carry `asset_code=USDC&asset_issuer=GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`
   (Circle/Centre testnet issuer, verified on Horizon 2026-12-23: issuer
   `home_domain` is `centre.io`). Per-asset ledger totals never mix assets.
@@ -152,22 +154,33 @@ payments/transactions JSON fetched via curl seconds before capture (shipped
   (`scripts/usdc-trustline-proof.js`, account
   `GBPYEBQRVIRPSSJGJ2SE5LR3GPVLB6RJP5F2BONKV4HADCZ3UI5QM2EL`, trustline tx
   [`a3a3144554f66cca2471f65d5924168c7d9983fba7188afe612b20aec65ee52e`](https://stellar.expert/explorer/testnet/tx/a3a3144554f66cca2471f65d5924168c7d9983fba7188afe612b20aec65ee52e),
-  Horizon-verified balance 0). **Honest limit:** the seeded campaign account has
-  no USDC trustline yet and no USDC payment has been made (needs a sender
-  holding testnet USDC); the UI pre-checks the trustline and refuses with a
+  Horizon-verified balance 0). A full USDC payment is now proven too
+  (`scripts/usdc-payment-proof.js`, 2026-12-24): Circle's faucet is
+  web/captcha-only, so the script buys 1 testnet USDC on the testnet DEX via
+  path payment (tx
+  [`1909fda2f55879df0f15bdeb3d934bf89fac793f767e57cc175e263b5c1a2045`](https://stellar.expert/explorer/testnet/tx/1909fda2f55879df0f15bdeb3d934bf89fac793f767e57cc175e263b5c1a2045))
+  and pays it to a fresh campaign account with memo `RR:milo-rescue` (tx
+  [`937802138a5c63f7b05951af42b2c421c2c35184d1902247b8bf811cf125c8c1`](https://stellar.expert/explorer/testnet/tx/937802138a5c63f7b05951af42b2c421c2c35184d1902247b8bf811cf125c8c1),
+  Horizon-verified balance 1.0000000 USDC). **Honest limit:** the seeded demo
+  campaign account still has no USDC trustline, so USDC stays labelled
+  experimental in the UI, which pre-checks the trustline and refuses with a
   clear message instead of submitting a doomed payment.
-- **Muxed account per campaign (SEP-27)** — pure-JS M-address encode/decode in
+- **Muxed account per campaign (CAP-27; M-address encoding per SEP-23)** — pure-JS M-address encode/decode in
   `index.html` (no SDK dependency), verified against Stellar SDK test vectors.
   Milo (id 1): `MDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVIAAAAAAAAAAAAFXQI`;
   Lahore food id 2, senior dogs id 3. Memo accounting remains as fallback for
   wallets without muxed support; donations still settle to the base account.
-- **Code quality** — Horizon pagination past 100 records (follows `_links.next`,
-  dedupes, 10-page cap with visible truncation note), loading/empty/error+retry
-  ledger states, split tests + CI + secret scan (above). QR payload is covered
+- **Code quality** — ledger reads one paginated Horizon fetch
+  (`payments?join=transactions`, memo embedded), counts inflow only
+  (`to`/`to_muxed` must match the campaign), money math in stroops with
+  BigInt, HTML-escaped titles/memos, campaign slugs capped at 19 chars so
+  `:MATCH` always fits the 28-byte memo, pagination past 100 records
+  (dedupes, 10-page cap with visible truncation note), loading/empty/
+  error+retry ledger states, split tests + CI + secret scan (above). QR payload is covered
   by SEP-7 URI round-trip tests; machine QR-image decode was not run locally
   (no decoder available) — the stronger evidence is two real Lobstr QR scans
   landing on-chain (proof table above).
 - **Market proof (no fake traction)** — printable SEP-7 QR poster per campaign
   (Print poster button, print stylesheet), donor receipt/share card after
   donating and per ledger entry (copyable, explorer link), English/Urdu UI
-  toggle for key strings. No users, partners, or LOIs are claimed.
+  toggle (RTL layout in Urdu) for key strings. No users, partners, or LOIs are claimed.
