@@ -70,3 +70,7 @@ assert.ok(L.html.includes('USDC is experimental'), 'usdc label');
 assert.ok(L.html.includes('class="topbar"') && L.html.includes('class="langbox"'), 'topbar/langbox');
 assert.ok(L.html.indexOf('<h1>') < L.html.indexOf('id="langSel"'), 'title before dropdown');
 assert.ok(L.html.includes('justify-content:space-between') && L.html.includes('@media(max-width:560px)'), 'responsive topbar');
+// Redesign: warm hero, paw graphics, stat chips, animated progress, reduced motion
+for (const needle of ['hero-paws', 'class="stats"', 'campaign-card', 'prefers-reduced-motion',
+  'role="progressbar"', 'linear-gradient(135deg,#f59e0b,#ec4899'])
+  assert.ok(L.html.includes(needle), 'redesign missing: ' + needle);
