@@ -74,3 +74,21 @@ assert.ok(L.html.includes('justify-content:space-between') && L.html.includes('@
 for (const needle of ['hero-paws', 'class="stats"', 'campaign-card', 'prefers-reduced-motion',
   'role="progressbar"', 'linear-gradient(135deg,#f59e0b,#ec4899'])
   assert.ok(L.html.includes(needle), 'redesign missing: ' + needle);
+
+// QA 6.4 fixes: amount validation, hero CTA, proof-account disclosure, memo note
+assert.strictEqual(L.validateAmount(0), null);
+assert.strictEqual(L.validateAmount(-5), null);
+assert.strictEqual(L.validateAmount(1001), null);
+assert.strictEqual(L.validateAmount('junk'), null);
+assert.strictEqual(L.validateAmount(25), 25);
+assert.strictEqual(L.validateAmount(1000), 1000);
+assert.ok(!L.sep7Uri({id:'milo-rescue',account:ACCT}, 0).includes('amount='));
+assert.ok(!L.sep7Uri({id:'milo-rescue',account:ACCT}, 999999).includes('amount='));
+assert.strictEqual(L.maskAddress(ACCT), 'GDNQBQ…ILBK');
+for (const needle of ['hero-cta','heroCta','proofSeparate','memoNote','UlI6bWlsby1yZXNjdWU=',
+  'sharedOperator','loadingTotal','raised:null','data-amount-error','amountError',
+  'matchHelp','titleMilo','showSep7','ledgerShowing','mine.slice(0,10)'])
+  assert.ok(L.html.includes(needle), 'QA fix missing: ' + needle);
+assert.ok(L.html.indexOf('hero-cta') < L.html.indexOf('id="mission"'), 'Milo hero above mission');
+assert.ok(!L.html.includes('>0.00</b>'), 'no 0.00 first paint');
+console.log('qa-6.4 fixes PASS');

@@ -7,7 +7,7 @@ function loadLogic() {
   const names = ['memoFor','parseMemo','summarise','progressPct','ASSETS','sep7Uri','parseSep7Uri',
     'assetKeyOfPayment','summariseByAsset','crc16','b32encode','b32decode','muxedAddress',
     'parseMuxedAddress','escrowClaimants','escrowState','fetchAllPages','I18N','LANGUAGES','isRtlLang','t',
-    'receiptText','posterText','SEED_LEDGER','seedFor','escapeHtml','slugifyCampaignId','toStroops','formatStroops','isInflow','summariseEscrow'];
+    'receiptText','posterText','validateAmount','maskAddress','displayTitle','MAX_AMOUNT','SEED_LEDGER','seedFor','escapeHtml','slugifyCampaignId','toStroops','formatStroops','isInflow','summariseEscrow'];
   eval(html.slice(start, end) + '\n;' + names.map(n => `ctx.${n}=typeof ${n}!=='undefined'?${n}:undefined`).join(';') + ';');
   ctx.html = html;
   return ctx;
