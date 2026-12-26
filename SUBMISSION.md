@@ -159,3 +159,13 @@ Solo — Syed Turab Ali (syniack), Pakistan.
   headless Chromium, harness fed real Horizon JSON fetched seconds before
   capture because the capture VM cannot reach Horizon directly — shipped
   `index.html` unchanged).
+
+## QA fixes 2026-12-25 (local, not yet published — sync BUIDL on publish)
+
+- Milo hero + primary CTA above fold; escrow/USDC proofs explicitly labelled
+  as separate demo accounts, not Milo's `GDNQ…ILBK`, not in Milo 100/500.
+- Memo is plain text `RR:milo-rescue`; base64 display `UlI6bWlsby1yZXNjdWU=`
+  on some explorers decodes to the same text (Horizon shows plain text).
+- Amount validation >0 and ≤1,000 with visible translated error; loading
+  state instead of 0/500; shared operator account disclosed; translated
+  campaign titles; masked wallet display; match/escrow mutually exclusive.

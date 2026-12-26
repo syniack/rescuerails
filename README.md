@@ -216,3 +216,27 @@ page's own ledger code).
   donating and per ledger entry (copyable, explorer link), international
   language dropdown (24 languages, English default, choice persisted in
   localStorage, RTL layout for Arabic/Persian/Hebrew) for key UI strings. No users, partners, or LOIs are claimed.
+
+## QA fixes 2026-12-25 (local, not yet published)
+
+- Milo hero above the fold: 100/500 on-chain line, primary "Donate to Milo"
+  CTA and on-chain proof link before the mission/pilot text.
+- **Proof-account disclosure:** escrow and USDC proof transactions used
+  separate demo accounts, not Milo's account
+  `GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK`. They prove the
+  mechanism only and are not counted in Milo's 100/500. Milo donations are the
+  four payments in the proof table above.
+- **Memo encoding:** memo is plain text `RR:milo-rescue` (Horizon
+  `memo_type: text`, verified 2026-12-25). Some explorers display it
+  base64-encoded as `UlI6bWlsby1yZXNjdWU=`; that decodes to the same plain
+  text. SEP-7 links carry `memo=RR%3Amilo-rescue&memo_type=MEMO_TEXT`.
+- Amount validation: amounts must be > 0 and at most 1,000 (demo cap) in
+  SEP-7 cards, donate form and escrow; invalid amounts show a visible error
+  in all 24 languages and disable QR/link/copy/poster instead of silently
+  dropping or inflating the amount.
+- Campaign cards show a loading state instead of 0/500 on first paint;
+  seeded campaigns share one operator demo account (memo/muxed separated),
+  disclosed in UI; campaign titles translate; wallet address is masked in
+  UI (full address via explorer link); simulated vs escrow match are
+  mutually exclusive with help text; raw SEP-7 URI is behind a details
+  toggle; ledger shows latest 10 donations with a count line.
