@@ -113,12 +113,16 @@ both verified successful on Horizon testnet):
 | Brand match | 25 test XLM | `RR:milo-rescue:MATCH` | [`aaf361ed5877e86f778d368f6e0160bfec417a719e42c160f6df63d2432ecac4`](https://stellar.expert/explorer/testnet/tx/aaf361ed5877e86f778d368f6e0160bfec417a719e42c160f6df63d2432ecac4) |
 | Wallet donation via SEP-7 QR (Lobstr mobile, 2026-12-23) | 25 test XLM | `RR:milo-rescue` | [`187ccaf9b7482bdf5e59949a8dddfe135dd985978ef5bfa5a4a8f6e3c44b5e89`](https://stellar.expert/explorer/testnet/tx/187ccaf9b7482bdf5e59949a8dddfe135dd985978ef5bfa5a4a8f6e3c44b5e89) |
 | E2E video wallet donation via SEP-7 QR (Lobstr mobile, 2026-12-23) | 25 test XLM | `RR:milo-rescue` | [`8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9`](https://stellar.expert/explorer/testnet/tx/8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9) |
+| Wallet-validation donation (2026-12-26, see incident note below) | 1 test XLM | `RR:milo-rescue` | [`40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f`](https://stellar.expert/explorer/testnet/tx/40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f) |
 
-Milo campaign on-chain total after these four payments: **100 / 500 test XLM
-(20%)**, 4 donations, 2 donors, 25 matched — read live from Horizon by the demo
-page itself, not hard-coded. The fourth payment is the one shown end-to-end in
-the [76-second demo video](https://youtu.be/0aEdGjneSKI) (desktop QR → Lobstr scan → Payment sent →
-ledger 75 → 100; public on YouTube).
+Milo campaign on-chain total after these five payments: **101 / 500 test XLM
+(20.2%)**, 5 donations, 3 donors, 25 matched (Horizon-verified 2026-12-26;
+latest tx `40136bb0…`) — read live from Horizon by the demo page itself
+(hero, stat chip and progress are live-bound, loading state before load),
+not hard-coded. The fourth payment is the one shown end-to-end in the
+[76-second demo video](https://youtu.be/0aEdGjneSKI) (desktop QR → Lobstr scan → Payment sent →
+ledger 75 → 100 at filming time on 2026-12-23; public on YouTube). The video
+predates the fifth (1 test XLM) payment, so it honestly shows 75 → 100.
 
 ```bash
 npm install @stellar/stellar-sdk@13.3.0   # one-time
@@ -152,7 +156,9 @@ MIT
 ## Match escrow, USDC (experimental), muxed accounts, posters
 
 Demo video is public: https://youtu.be/0aEdGjneSKI . Screenshots in
-`screenshots/` show Milo 100.00/500 (20%), captured in headless Chromium with
+`screenshots/campaigns-sep7.png` and `screenshots/mobile-sep7.png` were
+retaken 2026-12-26 and show Milo 101/500 test XLM, 5 donations, 3 donors,
+captured in headless Chromium with
 real Horizon JSON fetched seconds before capture (the capture VM cannot reach
 Horizon directly; shipped `index.html` unchanged, totals computed by the
 page's own ledger code).
@@ -219,13 +225,14 @@ page's own ledger code).
 
 ## QA fixes 2026-12-25 (local, not yet published)
 
-- Milo hero above the fold: 100/500 on-chain line, primary "Donate to Milo"
+- Milo hero above the fold: on-chain line (100/500 as of 2026-12-25; live-bound
+  to Horizon since 2026-12-26, see incident note), primary "Donate to Milo"
   CTA and on-chain proof link before the mission/pilot text.
 - **Proof-account disclosure:** escrow and USDC proof transactions used
   separate demo accounts, not Milo's account
   `GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK`. They prove the
-  mechanism only and are not counted in Milo's 100/500. Milo donations are the
-  four payments in the proof table above.
+  mechanism only and are not counted in Milo's live total (101/500 as of
+  2026-12-26). Milo donations are the five payments in the proof table above.
 - **Memo encoding:** memo is plain text `RR:milo-rescue` (Horizon
   `memo_type: text`, verified 2026-12-25). Some explorers display it
   base64-encoded as `UlI6bWlsby1yZXNjdWU=`; that decodes to the same plain
@@ -240,3 +247,53 @@ page's own ledger code).
   UI (full address via explorer link); simulated vs escrow match are
   mutually exclusive with help text; raw SEP-7 URI is behind a details
   toggle; ledger shows latest 10 donations with a count line.
+
+## Main re-QA fixes 2026-12-26 (local, not yet published)
+
+- Every campaign card loads its on-chain total (one fetch per account loads
+  all seeded cards sharing it) with a 10s `AbortController` timeout; on
+  timeout/error the card shows a translated error with a per-card Retry
+  button, and QR/Open/Copy/Print stay disabled with a visible reason until
+  the total has loaded (Milo card included).
+- Amounts with more than 7 decimal places (e.g. `1.12345678`) are rejected
+  with a translated error and never enter the SEP-7 URI/QR; 7 decimals
+  (`1.1234567`) remain valid.
+- RTL (Arabic/Persian/Hebrew): ratios and amounts are wrapped in
+  `dir="ltr"` bidi-isolated spans so `101 / 500` keeps its order; the
+  "plus" and "test XLM" fragments are translated (XLM ticker kept).
+- Wallet status shows the Horizon native balance after create+fund and
+  refreshes after donation/escrow actions; a stale "Create a wallet
+  first." prompt is cleared once the wallet is ready.
+- Escrow expiry field is shown only while the escrow-match checkbox is
+  checked. Each QR has a translated caption (scan with a Stellar wallet,
+  amount + memo pre-filled, testnet).
+- i18n: 137 keys at that point, full parity in all 24 languages, English
+  default, no Urdu (146 keys after the 2026-12-26 incident fix below).
+
+## Incident fix 2026-12-26 (local, not yet published)
+
+- During wallet validation on 2026-12-26, an empty amount field plus Send
+  signed a real testnet donation of 1.00 test XLM to Milo (memo
+  `RR:milo-rescue`, 2026-12-26T08:12:55Z, tx
+  [`40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f`](https://stellar.expert/explorer/testnet/tx/40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f)).
+  Milo is therefore **101/500 test XLM, 5 donations, 3 donors, 25 matched**.
+  This is embraced honestly everywhere; the demo video still shows
+  75 → 100 because that was true at filming time (2026-12-23).
+- Submit guard: empty/invalid amounts can never clamp, default or submit.
+  Send / Create-escrow stay disabled while the raw amount is empty/invalid,
+  with a visible translated error; the same guard covers escrow create and
+  escrow-match amounts. Every signing path (donation, escrow create,
+  escrow claim/reclaim) now shows a translated confirm step with the exact
+  amount, asset, campaign and memo, and signs only after explicit
+  confirmation — Cancel signs nothing. Silent amount defaults/clamps were
+  audited and removed from submit paths (including escrow expiry and
+  campaign goal).
+- Escrow expiry is validated as whole minutes, 1–10,080 (7 days), with a
+  translated error; empty/fractional/over-bound values are rejected, never
+  defaulted. Disabled QRs show a readable translated placeholder instead of
+  a blank/grey box. With no wallet, Send links back to step 1.
+- Hero Milo line, stat chip and progress are bound to the live Horizon
+  summary (loading state before load, error state on failure — no stale
+  hard-coded total). i18n: 146 keys, full parity in all 24 languages,
+  English default, no Urdu; Arabic status strings fully translated;
+  single ⚠️ warning icon round-trips on language switch.

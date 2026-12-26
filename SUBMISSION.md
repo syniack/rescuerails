@@ -17,8 +17,11 @@ own pocket; permission confirmed, interview video in progress.
 - Repo: https://github.com/syniack/rescuerails
 - **Try in 60 seconds:** create Friendbot demo wallet → donate to Milo →
   open tx proof → refresh Horizon ledger.
-- Milo proof: 100/500 test XLM, 4 donations, 2 donors, 25 matched. Latest tx
-  https://stellar.expert/explorer/testnet/tx/8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9
+- Milo proof: 101/500 test XLM, 5 donations, 3 donors, 25 matched
+  (Horizon-verified 2026-12-26; hero/stat/progress live-bound). Latest tx
+  https://stellar.expert/explorer/testnet/tx/40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f
+  (1 test XLM wallet-validation donation, 2026-12-26 — see incident note).
+  Demo video shows 75 → 100, true at filming time 2026-12-23.
 - Escrow proof (CAP-23): create
   https://stellar.expert/explorer/testnet/tx/a05ae5481bf3007aa8bcaf088e6d5943dc136435073e196c02fe73cfe8201a13
   claim https://stellar.expert/explorer/testnet/tx/7b9dc46444b119b3cd7f632d701f9a5b5317c9f2051081bb3f191826eafa8c84
@@ -98,11 +101,12 @@ no custody. Soroban milestone release is roadmap after shelter verification.
 - BUIDL: https://dorahacks.io/build/54969
 - GitHub repo: https://github.com/syniack/rescuerails
 - Live demo: https://syniack.github.io/rescuerails
-- Demo video: https://youtu.be/0aEdGjneSKI (76s E2E, public; desktop QR → Lobstr scan → Payment sent → ledger 75 → 100. Old 68s pre-SEP-7 video https://youtu.be/rT9zmLDYAa0 is superseded, do not use)
+- Demo video: https://youtu.be/0aEdGjneSKI (76s E2E, public, filmed 2026-12-23; desktop QR → Lobstr scan → Payment sent → ledger 75 → 100 at filming time; live total is now 101/500 after a fifth payment on 2026-12-26. Old 68s pre-SEP-7 video https://youtu.be/rT9zmLDYAa0 is superseded, do not use)
 - Testnet campaign account: GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK
   (https://stellar.expert/explorer/testnet/account/GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK)
 - Proof transactions (Stellar testnet, all verified successful on Horizon;
-  Milo total 100 / 500 test XLM (20%), 4 donations, 2 donors, 25 matched):
+  Milo total 101 / 500 test XLM (20.2%), 5 donations, 3 donors, 25 matched,
+  verified 2026-12-26):
   - Donation, 25 test XLM, memo `RR:milo-rescue` (2026-12-22):
     [`08fb3e764209f393543a3c5f3527f46ebbb3f9c52f9beadb9cf2c0af7b98ea1f`](https://stellar.expert/explorer/testnet/tx/08fb3e764209f393543a3c5f3527f46ebbb3f9c52f9beadb9cf2c0af7b98ea1f)
   - Brand match, 25 test XLM, memo `RR:milo-rescue:MATCH` (2026-12-22):
@@ -113,6 +117,9 @@ no custody. Soroban milestone release is roadmap after shelter verification.
   - E2E video wallet donation via SEP-7 QR scan in Lobstr mobile, 25 test XLM,
     memo `RR:milo-rescue` (2026-12-23, shown in demo video, ledger 75 → 100):
     [`8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9`](https://stellar.expert/explorer/testnet/tx/8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9)
+  - Wallet-validation donation, 1 test XLM, memo `RR:milo-rescue`
+    (2026-12-26T08:12:55Z; empty-amount incident, see below):
+    [`40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f`](https://stellar.expert/explorer/testnet/tx/40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f)
 
 ## Honest scope
 
@@ -136,8 +143,8 @@ Solo — Syed Turab Ali (syniack), Pakistan.
   (script `scripts/claimable-escrow-proof.js`; also wired into the page —
   create escrow from the demo wallet, pending escrow read live from Horizon
   `/claimable_balances` and shown separately, in-tab claim for campaigns
-  created in-tab, sponsor reclaim after expiry; not counted in Milo 100/500
-  until claimed).
+  created in-tab, sponsor reclaim after expiry; not counted in Milo's live
+  total (101/500 as of 2026-12-26) until claimed).
 - USDC testnet option (experimental): SEP-7 asset params with Circle/Centre testnet issuer
   `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` (Horizon-verified
   `home_domain` centre.io), per-asset totals, trustline pre-check; trustline
@@ -154,7 +161,8 @@ Solo — Syed Turab Ali (syniack), Pakistan.
   (`to`/`to_muxed`), stroops BigInt math, escaped titles/memos, 19-char slug
   cap; loading/empty/error states, 5 test files + CI + secret scan.
 - Printable QR poster, donor receipt/share card (includes match tx), international language dropdown (24 languages, English default, persisted choice, RTL for Arabic/Persian/Hebrew).
-- Screenshots retaken 2026-12-24 at Milo 100.00/500 (20%)
+- Screenshots retaken 2026-12-26 at Milo 101/500 test XLM, 5 donations,
+  3 donors, 25 matched
   (`screenshots/campaigns-sep7.png`, `screenshots/mobile-sep7.png`;
   headless Chromium, harness fed real Horizon JSON fetched seconds before
   capture because the capture VM cannot reach Horizon directly — shipped
@@ -163,9 +171,32 @@ Solo — Syed Turab Ali (syniack), Pakistan.
 ## QA fixes 2026-12-25 (local, not yet published — sync BUIDL on publish)
 
 - Milo hero + primary CTA above fold; escrow/USDC proofs explicitly labelled
-  as separate demo accounts, not Milo's `GDNQ…ILBK`, not in Milo 100/500.
+  as separate demo accounts, not Milo's `GDNQ…ILBK`, not in Milo's live
+  total (101/500 as of 2026-12-26).
 - Memo is plain text `RR:milo-rescue`; base64 display `UlI6bWlsby1yZXNjdWU=`
   on some explorers decodes to the same text (Horizon shows plain text).
 - Amount validation >0 and ≤1,000 with visible translated error; loading
   state instead of 0/500; shared operator account disclosed; translated
   campaign titles; masked wallet display; match/escrow mutually exclusive.
+- Main re-QA fixes 2026-12-26 (local, not yet published): per-card on-chain
+  total loading with 10s timeout, translated error + Retry, QR/Open/Copy/
+  Print disabled with visible reason until loaded; >7-decimal amounts
+  rejected before SEP-7; RTL ratio isolation (`101 / 500`) and translated
+  "plus"/"test XLM" fragments; wallet balance shown from Horizon and
+  refreshed after funding/donation; escrow expiry shown only when escrow
+  match is checked; translated caption under each QR. i18n 137 keys × 24
+  languages at that point, English default, no Urdu (146 after incident fix).
+
+## Incident fix 2026-12-26 (local, not yet published — sync BUIDL on publish)
+
+- Empty amount + Send during wallet validation signed 1.00 test XLM to Milo
+  on 2026-12-26T08:12:55Z, tx `40136bb0…` (full hash in proof list above).
+  Milo is now **101/500, 5 donations, 3 donors, 25 matched**; video shows
+  75 → 100 at filming time (2026-12-23), stated honestly.
+- Fix: Send/Create-escrow disabled while amount empty/invalid with visible
+  translated error (never clamp/default/submit); translated confirm step
+  with exact amount/asset/campaign/memo before any signing (donation,
+  escrow create, claim/reclaim), Cancel signs nothing; escrow expiry
+  whole minutes 1–10,080 validated; readable QR placeholder when disabled;
+  no-wallet Send links to step 1; hero/stat/progress live-bound to Horizon
+  with loading state; i18n 146 keys × 24 languages, English default, no Urdu.
