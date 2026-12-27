@@ -84,13 +84,14 @@ with a verifiable transaction hash.
 node tests/run-all.js
 ```
 
-Five test files, no install needed: memo encoding (28-byte limit) + parsing,
+Six test files, no install needed: memo encoding (28-byte limit) + parsing,
 ledger summarisation, SEP-7 URI construction **and parse round-trip** (the QR
 payload), per-asset totals that never mix XLM/USDC or same-code-other-issuer
 assets, muxed-address encode/decode against Stellar SDK test vectors,
 Horizon pagination (next-link following, dedupe, cap + truncation flag, error
 propagation), claimable-balance escrow predicates/state, international i18n key parity (24 languages),
-receipt/poster text, seed-labelling and claim-consistency invariants.
+receipt/poster text, seed-labelling and claim-consistency invariants, and the
+read-only proof verifier below.
 GitHub Actions CI (`.github/workflows/ci.yml`) runs the same suite plus a
 Stellar secret-seed scan on every push/PR.
 
@@ -98,7 +99,7 @@ Stellar secret-seed scan on every push/PR.
 
 - Campaign demo account: `GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK`
   (Friendbot-funded during development; verify at
-  https://stellar.expert/explorer/testnet/account/GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK)
+  https://horizon-testnet.stellar.org/accounts/GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK)
 - Judges can generate fresh transaction hashes in under a minute with the demo
   loop above; every donation/match returns its hash and explorer link in-page.
 
@@ -109,11 +110,11 @@ both verified successful on Horizon testnet):
 
 | Payment | Amount | Memo | Transaction hash |
 |---|---|---|---|
-| Donation | 25 test XLM | `RR:milo-rescue` | [`08fb3e764209f393543a3c5f3527f46ebbb3f9c52f9beadb9cf2c0af7b98ea1f`](https://stellar.expert/explorer/testnet/tx/08fb3e764209f393543a3c5f3527f46ebbb3f9c52f9beadb9cf2c0af7b98ea1f) |
-| Brand match | 25 test XLM | `RR:milo-rescue:MATCH` | [`aaf361ed5877e86f778d368f6e0160bfec417a719e42c160f6df63d2432ecac4`](https://stellar.expert/explorer/testnet/tx/aaf361ed5877e86f778d368f6e0160bfec417a719e42c160f6df63d2432ecac4) |
-| Wallet donation via SEP-7 QR (Lobstr mobile, 2026-12-23) | 25 test XLM | `RR:milo-rescue` | [`187ccaf9b7482bdf5e59949a8dddfe135dd985978ef5bfa5a4a8f6e3c44b5e89`](https://stellar.expert/explorer/testnet/tx/187ccaf9b7482bdf5e59949a8dddfe135dd985978ef5bfa5a4a8f6e3c44b5e89) |
-| E2E video wallet donation via SEP-7 QR (Lobstr mobile, 2026-12-23) | 25 test XLM | `RR:milo-rescue` | [`8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9`](https://stellar.expert/explorer/testnet/tx/8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9) |
-| Wallet-validation donation (2026-12-26, see incident note below) | 1 test XLM | `RR:milo-rescue` | [`40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f`](https://stellar.expert/explorer/testnet/tx/40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f) |
+| Donation | 25 test XLM | `RR:milo-rescue` | [`08fb3e764209f393543a3c5f3527f46ebbb3f9c52f9beadb9cf2c0af7b98ea1f`](https://horizon-testnet.stellar.org/transactions/08fb3e764209f393543a3c5f3527f46ebbb3f9c52f9beadb9cf2c0af7b98ea1f) |
+| Brand match | 25 test XLM | `RR:milo-rescue:MATCH` | [`aaf361ed5877e86f778d368f6e0160bfec417a719e42c160f6df63d2432ecac4`](https://horizon-testnet.stellar.org/transactions/aaf361ed5877e86f778d368f6e0160bfec417a719e42c160f6df63d2432ecac4) |
+| Wallet donation via SEP-7 QR (Lobstr mobile, 2026-12-23) | 25 test XLM | `RR:milo-rescue` | [`187ccaf9b7482bdf5e59949a8dddfe135dd985978ef5bfa5a4a8f6e3c44b5e89`](https://horizon-testnet.stellar.org/transactions/187ccaf9b7482bdf5e59949a8dddfe135dd985978ef5bfa5a4a8f6e3c44b5e89) |
+| E2E video wallet donation via SEP-7 QR (Lobstr mobile, 2026-12-23) | 25 test XLM | `RR:milo-rescue` | [`8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9`](https://horizon-testnet.stellar.org/transactions/8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9) |
+| Wallet-validation donation (2026-12-26, see incident note below) | 1 test XLM | `RR:milo-rescue` | [`40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f`](https://horizon-testnet.stellar.org/transactions/40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f) |
 
 Milo campaign on-chain total after these five payments: **101 / 500 test XLM
 (20.2%)**, 5 donations, 3 donors, 25 matched (Horizon-verified 2026-12-26;
@@ -123,6 +124,13 @@ not hard-coded. The fourth payment is the one shown end-to-end in the
 [76-second demo video](https://youtu.be/0aEdGjneSKI) (desktop QR → Lobstr scan → Payment sent →
 ledger 75 → 100 at filming time on 2026-12-23; public on YouTube). The video
 predates the fifth (1 test XLM) payment, so it honestly shows 75 → 100.
+
+Verify all five proof transactions yourself (read-only, no keys, no signing;
+checks successful + memo + amount/asset/destination on Horizon, total 101):
+
+```bash
+node scripts/verify-proof.js
+```
 
 ```bash
 npm install @stellar/stellar-sdk@13.3.0   # one-time
@@ -168,10 +176,10 @@ page's own ledger code).
   (`predicateBeforeAbsoluteTime`), sponsor refund account reclaims after expiry
   (`not(beforeAbsoluteTime)`). **Both paths proven on testnet 2026-12-23** with
   fresh in-memory keypairs (secrets never printed/saved):
-  - Escrow A 25 test XLM: create [`a05ae5481bf3007aa8bcaf088e6d5943dc136435073e196c02fe73cfe8201a13`](https://stellar.expert/explorer/testnet/tx/a05ae5481bf3007aa8bcaf088e6d5943dc136435073e196c02fe73cfe8201a13),
-    campaign claim [`7b9dc46444b119b3cd7f632d701f9a5b5317c9f2051081bb3f191826eafa8c84`](https://stellar.expert/explorer/testnet/tx/7b9dc46444b119b3cd7f632d701f9a5b5317c9f2051081bb3f191826eafa8c84)
-  - Escrow B 5 test XLM: create [`aa1bd4256aed4926a6257bb515af79f9fdb8bc05b76407ef1a2910f14f4d49ed`](https://stellar.expert/explorer/testnet/tx/aa1bd4256aed4926a6257bb515af79f9fdb8bc05b76407ef1a2910f14f4d49ed),
-    refund reclaim after expiry [`3f4ded59ce48ead0b9875da903a71418d6bdc123681ee10492e4ca45c08ee416`](https://stellar.expert/explorer/testnet/tx/3f4ded59ce48ead0b9875da903a71418d6bdc123681ee10492e4ca45c08ee416)
+  - Escrow A 25 test XLM: create [`a05ae5481bf3007aa8bcaf088e6d5943dc136435073e196c02fe73cfe8201a13`](https://horizon-testnet.stellar.org/transactions/a05ae5481bf3007aa8bcaf088e6d5943dc136435073e196c02fe73cfe8201a13),
+    campaign claim [`7b9dc46444b119b3cd7f632d701f9a5b5317c9f2051081bb3f191826eafa8c84`](https://horizon-testnet.stellar.org/transactions/7b9dc46444b119b3cd7f632d701f9a5b5317c9f2051081bb3f191826eafa8c84)
+  - Escrow B 5 test XLM: create [`aa1bd4256aed4926a6257bb515af79f9fdb8bc05b76407ef1a2910f14f4d49ed`](https://horizon-testnet.stellar.org/transactions/aa1bd4256aed4926a6257bb515af79f9fdb8bc05b76407ef1a2910f14f4d49ed),
+    refund reclaim after expiry [`3f4ded59ce48ead0b9875da903a71418d6bdc123681ee10492e4ca45c08ee416`](https://horizon-testnet.stellar.org/transactions/3f4ded59ce48ead0b9875da903a71418d6bdc123681ee10492e4ca45c08ee416)
   - Public accounts: sponsor `GCDJEV2AUNHGDX5OFAF5YZPEZGCAYW4GUQRSLHSZYPCXV7AZLRKYD2XT`,
     campaign `GCD6OQDKB5SWLCL3MM4F6GULMXROXRZ77NP3PRNOZX4APQARLY4BIY2O`,
     refund `GBWDDU2UEHMELMX34AP6VOUKLT3BKDH3FAFYVYJN3IMAULV464HWTSJR`.
@@ -190,14 +198,14 @@ page's own ledger code).
   Receiving needs a destination trustline: proven on a fresh account
   (`scripts/usdc-trustline-proof.js`, account
   `GBPYEBQRVIRPSSJGJ2SE5LR3GPVLB6RJP5F2BONKV4HADCZ3UI5QM2EL`, trustline tx
-  [`a3a3144554f66cca2471f65d5924168c7d9983fba7188afe612b20aec65ee52e`](https://stellar.expert/explorer/testnet/tx/a3a3144554f66cca2471f65d5924168c7d9983fba7188afe612b20aec65ee52e),
+  [`a3a3144554f66cca2471f65d5924168c7d9983fba7188afe612b20aec65ee52e`](https://horizon-testnet.stellar.org/transactions/a3a3144554f66cca2471f65d5924168c7d9983fba7188afe612b20aec65ee52e),
   Horizon-verified balance 0). A full USDC payment is now proven too
   (`scripts/usdc-payment-proof.js`, 2026-12-24): Circle's faucet is
   web/captcha-only, so the script buys 1 testnet USDC on the testnet DEX via
   path payment (tx
-  [`1909fda2f55879df0f15bdeb3d934bf89fac793f767e57cc175e263b5c1a2045`](https://stellar.expert/explorer/testnet/tx/1909fda2f55879df0f15bdeb3d934bf89fac793f767e57cc175e263b5c1a2045))
+  [`1909fda2f55879df0f15bdeb3d934bf89fac793f767e57cc175e263b5c1a2045`](https://horizon-testnet.stellar.org/transactions/1909fda2f55879df0f15bdeb3d934bf89fac793f767e57cc175e263b5c1a2045))
   and pays it to a fresh campaign account with memo `RR:milo-rescue` (tx
-  [`937802138a5c63f7b05951af42b2c421c2c35184d1902247b8bf811cf125c8c1`](https://stellar.expert/explorer/testnet/tx/937802138a5c63f7b05951af42b2c421c2c35184d1902247b8bf811cf125c8c1),
+  [`937802138a5c63f7b05951af42b2c421c2c35184d1902247b8bf811cf125c8c1`](https://horizon-testnet.stellar.org/transactions/937802138a5c63f7b05951af42b2c421c2c35184d1902247b8bf811cf125c8c1),
   Horizon-verified balance 1.0000000 USDC). **Honest limit:** the seeded demo
   campaign account still has no USDC trustline, so USDC stays labelled
   experimental in the UI, which pre-checks the trustline and refuses with a
@@ -275,7 +283,7 @@ page's own ledger code).
 - During wallet validation on 2026-12-26, an empty amount field plus Send
   signed a real testnet donation of 1.00 test XLM to Milo (memo
   `RR:milo-rescue`, 2026-12-26T08:12:55Z, tx
-  [`40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f`](https://stellar.expert/explorer/testnet/tx/40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f)).
+  [`40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f`](https://horizon-testnet.stellar.org/transactions/40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f)).
   Milo is therefore **101/500 test XLM, 5 donations, 3 donors, 25 matched**.
   This is embraced honestly everywhere; the demo video still shows
   75 → 100 because that was true at filming time (2026-12-23).
