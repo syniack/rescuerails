@@ -44,7 +44,7 @@ assert.deepStrictEqual(esc, { total: 25, totalStroops: '250000000', count: 1, id
 
 // Receipt carries match hash when present
 assert.ok(L.receiptText({ id: 'milo-rescue', title: 'Milo' }, 25, 'XLM', 'aaa', 'bbb')
-  .includes('Match transaction: https://stellar.expert/explorer/testnet/tx/bbb'));
+  .includes('Match transaction: https://horizon-testnet.stellar.org/transactions/bbb'));
 
 // UI wiring invariants
 for (const needle of ['join=transactions', 'claimable_balances?claimant=',
