@@ -59,7 +59,7 @@ const L = require('./helpers').loadLogic();
 
   // Receipt/poster text carries tx + honest testnet scope, no mainnet claim
   const receipt = L.receiptText({ id: 'milo-rescue', title: 'Milo' }, 25, 'XLM', 'abc123');
-  assert.ok(receipt.includes('stellar.expert/explorer/testnet/tx/abc123'));
+  assert.ok(receipt.includes('horizon-testnet.stellar.org/transactions/abc123'));
   assert.ok(receipt.includes('no monetary value'));
   const poster = L.posterText({ id: 'milo-rescue', title: 'Milo', goal: 500 }, 'web+stellar:pay?x=1');
   assert.ok(poster.includes('RR:milo-rescue') && poster.includes('web+stellar:pay'));

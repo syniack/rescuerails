@@ -19,12 +19,12 @@ own pocket; permission confirmed, interview video in progress.
   open tx proof → refresh Horizon ledger.
 - Milo proof: 101/500 test XLM, 5 donations, 3 donors, 25 matched
   (Horizon-verified 2026-12-26; hero/stat/progress live-bound). Latest tx
-  https://stellar.expert/explorer/testnet/tx/40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f
+  https://horizon-testnet.stellar.org/transactions/40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f
   (1 test XLM wallet-validation donation, 2026-12-26 — see incident note).
   Demo video shows 75 → 100, true at filming time 2026-12-23.
 - Escrow proof (CAP-23): create
-  https://stellar.expert/explorer/testnet/tx/a05ae5481bf3007aa8bcaf088e6d5943dc136435073e196c02fe73cfe8201a13
-  claim https://stellar.expert/explorer/testnet/tx/7b9dc46444b119b3cd7f632d701f9a5b5317c9f2051081bb3f191826eafa8c84
+  https://horizon-testnet.stellar.org/transactions/a05ae5481bf3007aa8bcaf088e6d5943dc136435073e196c02fe73cfe8201a13
+  claim https://horizon-testnet.stellar.org/transactions/7b9dc46444b119b3cd7f632d701f9a5b5317c9f2051081bb3f191826eafa8c84
 - Honest labels: testnet only, simulated match/seed labelled, USDC
   experimental (seeded account has no trustline), no traction claimed.
 
@@ -103,23 +103,23 @@ no custody. Soroban milestone release is roadmap after shelter verification.
 - Live demo: https://syniack.github.io/rescuerails
 - Demo video: https://youtu.be/0aEdGjneSKI (76s E2E, public, filmed 2026-12-23; desktop QR → Lobstr scan → Payment sent → ledger 75 → 100 at filming time; live total is now 101/500 after a fifth payment on 2026-12-26. Old 68s pre-SEP-7 video https://youtu.be/rT9zmLDYAa0 is superseded, do not use)
 - Testnet campaign account: GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK
-  (https://stellar.expert/explorer/testnet/account/GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK)
+  (https://horizon-testnet.stellar.org/accounts/GDNQBQGNLDCQXOQ4JQCDFP4SXKNURWXECVVYVNNL76MTNVA63DMVILBK)
 - Proof transactions (Stellar testnet, all verified successful on Horizon;
   Milo total 101 / 500 test XLM (20.2%), 5 donations, 3 donors, 25 matched,
   verified 2026-12-26):
   - Donation, 25 test XLM, memo `RR:milo-rescue` (2026-12-22):
-    [`08fb3e764209f393543a3c5f3527f46ebbb3f9c52f9beadb9cf2c0af7b98ea1f`](https://stellar.expert/explorer/testnet/tx/08fb3e764209f393543a3c5f3527f46ebbb3f9c52f9beadb9cf2c0af7b98ea1f)
+    [`08fb3e764209f393543a3c5f3527f46ebbb3f9c52f9beadb9cf2c0af7b98ea1f`](https://horizon-testnet.stellar.org/transactions/08fb3e764209f393543a3c5f3527f46ebbb3f9c52f9beadb9cf2c0af7b98ea1f)
   - Brand match, 25 test XLM, memo `RR:milo-rescue:MATCH` (2026-12-22):
-    [`aaf361ed5877e86f778d368f6e0160bfec417a719e42c160f6df63d2432ecac4`](https://stellar.expert/explorer/testnet/tx/aaf361ed5877e86f778d368f6e0160bfec417a719e42c160f6df63d2432ecac4)
+    [`aaf361ed5877e86f778d368f6e0160bfec417a719e42c160f6df63d2432ecac4`](https://horizon-testnet.stellar.org/transactions/aaf361ed5877e86f778d368f6e0160bfec417a719e42c160f6df63d2432ecac4)
   - Wallet donation via SEP-7 QR scan in Lobstr mobile, 25 test XLM, memo
     `RR:milo-rescue` (2026-12-23):
-    [`187ccaf9b7482bdf5e59949a8dddfe135dd985978ef5bfa5a4a8f6e3c44b5e89`](https://stellar.expert/explorer/testnet/tx/187ccaf9b7482bdf5e59949a8dddfe135dd985978ef5bfa5a4a8f6e3c44b5e89)
+    [`187ccaf9b7482bdf5e59949a8dddfe135dd985978ef5bfa5a4a8f6e3c44b5e89`](https://horizon-testnet.stellar.org/transactions/187ccaf9b7482bdf5e59949a8dddfe135dd985978ef5bfa5a4a8f6e3c44b5e89)
   - E2E video wallet donation via SEP-7 QR scan in Lobstr mobile, 25 test XLM,
     memo `RR:milo-rescue` (2026-12-23, shown in demo video, ledger 75 → 100):
-    [`8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9`](https://stellar.expert/explorer/testnet/tx/8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9)
+    [`8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9`](https://horizon-testnet.stellar.org/transactions/8fee306bf691698cf6cfc046e6b93a0f42719ebe3a1008b2c91b8bd5ba7961c9)
   - Wallet-validation donation, 1 test XLM, memo `RR:milo-rescue`
     (2026-12-26T08:12:55Z; empty-amount incident, see below):
-    [`40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f`](https://stellar.expert/explorer/testnet/tx/40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f)
+    [`40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f`](https://horizon-testnet.stellar.org/transactions/40136bb014efdcac4fe192942d9fca7e709e728446fe6ed303ab1b1e023f7f3f)
 
 ## Honest scope
 
@@ -159,7 +159,10 @@ Solo — Syed Turab Ali (syniack), Pakistan.
 - Muxed address per campaign (CAP-27, pure JS, SDK test vectors), memo fallback.
 - Ledger: single paginated `join=transactions` fetch, inflow-only counting
   (`to`/`to_muxed`), stroops BigInt math, escaped titles/memos, 19-char slug
-  cap; loading/empty/error states, 5 test files + CI + secret scan.
+  cap; loading/empty/error states, 6 test files + CI + secret scan.
+  Judges can verify all five Milo proof transactions read-only (no keys/signing):
+  `node scripts/verify-proof.js` checks successful + memo + amount/destination
+  on Horizon testnet and totals 101/500.
 - Printable QR poster, donor receipt/share card (includes match tx), international language dropdown (24 languages, English default, persisted choice, RTL for Arabic/Persian/Hebrew).
 - Screenshots retaken 2026-12-26 at Milo 101/500 test XLM, 5 donations,
   3 donors, 25 matched
