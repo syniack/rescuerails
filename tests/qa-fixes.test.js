@@ -250,7 +250,7 @@ assert.ok(L.html.includes('.stats{grid-template-columns:repeat(2,1fr)}'),
 // Stale-claim scan over current-claim docs: 101/500 + incident tx present;
 // any remaining 100/500 must be date-labelled on the same line (historical).
 const fs2 = require('fs');
-for (const doc of ['README.md', 'SUBMISSION.md', 'REVIEW_PACK_OTHER_AI.md', 'OTHER_AI_REVIEW_PROMPT.md']) {
+for (const doc of ['README.md', 'SUBMISSION.md', 'REVIEW_PACK_OTHER_AI.md', 'OTHER_AI_REVIEW_PROMPT.md']) { if (!fs2.existsSync(__dirname + '/../' + doc)) continue; /* review pack is local-only, not in public repo */
   const text = fs2.readFileSync(__dirname + '/../' + doc, 'utf8');
   assert.ok(text.includes('101/500') || text.includes('101 / 500'), doc + ' current 101/500 claim');
   assert.ok(text.includes('40136bb0'), doc + ' incident tx prefix');
