@@ -250,7 +250,8 @@ assert.ok(L.html.includes('.stats{grid-template-columns:repeat(2,1fr)}'),
 // Stale-claim scan over current-claim docs: 101/500 + incident tx present;
 // any remaining 100/500 must be date-labelled on the same line (historical).
 const fs2 = require('fs');
-for (const doc of ['README.md', 'SUBMISSION.md', 'REVIEW_PACK_OTHER_AI.md', 'OTHER_AI_REVIEW_PROMPT.md']) { if (!fs2.existsSync(__dirname + '/../' + doc)) continue; /* review pack is local-only, not in public repo */
+for (const doc of ['README.md', 'SUBMISSION.md', 'REVIEW_PACK_OTHER_AI.md', 'OTHER_AI_REVIEW_PROMPT.md']) {
+  if (!fs2.existsSync(__dirname + '/../' + doc)) continue; // review pack is local-only, not in public repo
   const text = fs2.readFileSync(__dirname + '/../' + doc, 'utf8');
   assert.ok(text.includes('101/500') || text.includes('101 / 500'), doc + ' current 101/500 claim');
   assert.ok(text.includes('40136bb0'), doc + ' incident tx prefix');
@@ -272,3 +273,10 @@ for (const doc of ['README.md', 'SUBMISSION.md']) {
 }
 console.log('incident fix 2026-12-26 PASS');
 console.log('screenshot claim 2026-12-26 PASS');
+// Main re-QA 2026-12-27: confirm microcopy, matched-included, Horizon-only, escrow structure
+assert.ok((L.html.match(/data-i18n="confirmHint"/g)||[]).length>=2,'confirm hint near Send + escrow');
+assert.ok(L.html.includes("matchedIncluded"),'matched included i18n');
+assert.ok(!L.html.includes('Stellar Expert'),'no Stellar Expert (tx not found there)');
+assert.ok(!L.html.includes('</section>\n<p id="escrowPending"'),'escrow pending inside card');
+assert.ok(L.html.includes('for="escrowMins"'),'escrow expiry label linked');
+console.log('main re-QA 2026-12-27 PASS');
