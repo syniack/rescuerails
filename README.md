@@ -27,8 +27,8 @@ from his own pocket**. Good vets are expensive and far; there is no rescue
 center nearby. Local people rarely use crypto wallets, so RescueRails connects
 **international donors and diaspora to local rescuers**, with every donation
 auditable on Stellar and cash-out through anchors on the roadmap, clearly
-labelled. Permission to tell his story is confirmed; his interview video is
-in progress, not yet published. No traction or partnership is claimed beyond
+labelled. His story is shared anonymously with permission; he does not
+appear publicly, so there is no interview video — his privacy is respected. No traction or partnership is claimed beyond
 this pilot story.
 
 **Try it in 60 seconds:** open the live demo, create + fund the Friendbot demo

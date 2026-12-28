@@ -10,7 +10,7 @@ keep it in sync with any BUIDL edits.
 animal shelters and rescue groups in underserved communities, connecting
 international donors to local rescuers. Our pilot rescuer cares for about 500
 street cats plus 200+ at home/office, spending about $1,500/month from his
-own pocket; permission confirmed, interview video in progress.
+own pocket; his story is shared anonymously with permission and he does not appear publicly, so there is no interview video.
 
 - Live demo: https://syniack.github.io/rescuerails
 - Video (76s E2E): https://youtu.be/0aEdGjneSKI
@@ -72,8 +72,8 @@ from his own pocket**. Good vets are expensive and far; there is no rescue
 center nearby. Local people rarely use crypto wallets, so RescueRails connects
 **international donors and diaspora to local rescuers**, with every donation
 auditable on Stellar and cash-out through anchors on the roadmap, clearly
-labelled. Permission to tell his story is confirmed; his interview video is
-in progress, not yet published. No traction or partnership is claimed beyond
+labelled. His story is shared anonymously with permission; he does not
+appear publicly, so there is no interview video — his privacy is respected. No traction or partnership is claimed beyond
 this pilot story.
 
 **Try it in 60 seconds:** open the live demo, create + fund the Friendbot demo
