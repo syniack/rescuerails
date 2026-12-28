@@ -63,7 +63,7 @@ console.log('qa-fixes.test.js PASS');
 assert.ok(L.html.includes('Try it in 60 seconds'), 'try60 section');
 assert.ok(L.html.indexOf('id="try60"') < L.html.indexOf('id="campaigns"'), 'try60 near top');
 assert.ok(L.html.includes('500 street cats') && L.html.includes('200+ cats at home and office') && L.html.includes('$1,500 a month'), 'pilot hook');
-assert.ok(L.html.includes('interview video is in progress, not yet published'), 'honest video label');
+assert.ok(L.html.includes('he does not appear publicly, so there is no interview video'), 'honest pilot privacy label');
 assert.ok(L.html.includes('Why native Stellar primitives'), 'native framing');
 assert.ok(L.html.includes('USDC is experimental'), 'usdc label');
 // Header: title left, language dropdown top-right, mobile stacks
@@ -280,3 +280,25 @@ assert.ok(!L.html.includes('Stellar Expert'),'no Stellar Expert (tx not found th
 assert.ok(!L.html.includes('</section>\n<p id="escrowPending"'),'escrow pending inside card');
 assert.ok(L.html.includes('for="escrowMins"'),'escrow expiry label linked');
 console.log('main re-QA 2026-12-27 PASS');
+
+// Arabic dual/plural + escrow label wrap (Main spot-check 2026-12-28)
+L.setLang('ar');
+assert.strictEqual(L.donationsWordFor(5),'تبرعات');
+assert.strictEqual(L.donorsWordFor(3),'متبرعين');
+assert.strictEqual(L.donationsWordFor(2),'تبرعان');
+assert.strictEqual(L.donorsWordFor(2),'متبرعان');
+assert.strictEqual(L.donorsWordFor(11),'متبرعًا');
+const arHero=L.heroMiloText({total:101,count:5,donors:3,matched:25},500,'loaded');
+assert.ok(arHero.includes('5 تبرعات')&&arHero.includes('3 متبرعين')&&!arHero.includes('متبرعان'),'ar hero plural: '+arHero);
+assert.ok(arHero.includes('25 XLM تجريبي مطابق مشمول في إجمالي 101'),'ar matched included: '+arHero);
+L.setLang('en');
+assert.ok(L.I18N.en.escrowMatchLabel.endsWith('.')&&L.I18N.ar.escrowMatchLabel.endsWith('.'),'escrow label period');
+assert.ok(L.html.includes('class="check-label"><input id="escrowMatch"'),'escrow label flex wrap');
+assert.ok(!('ur' in L.LANGUAGES)&&Object.keys(L.LANGUAGES).length===24,'24 languages, no Urdu');
+console.log('arabic plural + escrow label PASS');
+
+// Pilot privacy claim 2026-12-28: rescuer does not appear publicly; no stale interview-video promise in any language/docs.
+assert.ok(!L.html.includes("interview video is in progress"),"no stale interview claim html");
+for (const code of Object.keys(L.LANGUAGES)) assert.ok(L.I18N[code].pilotStory.length>50,code+" pilotStory present");
+for (const doc of ["README.md","SUBMISSION.md"]) { const t=fs2.readFileSync(__dirname+"/../"+doc,"utf8"); assert.ok(t.includes("does not")&&t.includes("appear publicly"),doc+" privacy claim"); assert.ok(!t.includes("interview video is\nin progress")&&!t.includes("interview video in progress"),doc+" no stale interview"); }
+console.log("pilot privacy claim 2026-12-28 PASS");
