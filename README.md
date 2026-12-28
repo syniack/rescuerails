@@ -17,7 +17,7 @@ payment whose **memo is the campaign ID** (`RR:<campaign-id>`, brand matches use
 `RR:<campaign-id>:MATCH`). The campaign page totals donations by reading payments
 and memos straight from the **Horizon testnet API** — no platform database to trust,
 no custody of funds by the platform, and any donor can verify their transaction on
-Stellar Expert.
+Horizon.
 
 ## Pilot story and judge path
 
@@ -32,7 +32,7 @@ in progress, not yet published. No traction or partnership is claimed beyond
 this pilot story.
 
 **Try it in 60 seconds:** open the live demo, create + fund the Friendbot demo
-wallet, donate to Milo, open the Horizon/Stellar Expert transaction proof,
+wallet, donate to Milo, open the Horizon transaction proof,
 then refresh the public ledger. Escrow (CAP-23) is wired in the donate form;
 USDC is experimental and labelled as such.
 
@@ -233,7 +233,7 @@ page's own ledger code).
 
 ## QA fixes 2026-12-25 (local, not yet published)
 
-- Milo hero above the fold: on-chain line (100/500 as of 2026-12-25; live-bound
+- Milo hero above the fold: on-chain line (101/500, 5 donations, 3 donors, 25 matched included in 101; live-bound
   to Horizon since 2026-12-26, see incident note), primary "Donate to Milo"
   CTA and on-chain proof link before the mission/pilot text.
 - **Proof-account disclosure:** escrow and USDC proof transactions used

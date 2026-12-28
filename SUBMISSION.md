@@ -77,7 +77,7 @@ in progress, not yet published. No traction or partnership is claimed beyond
 this pilot story.
 
 **Try it in 60 seconds:** open the live demo, create + fund the Friendbot demo
-wallet, donate to Milo, open the Horizon/Stellar Expert transaction proof,
+wallet, donate to Milo, open the Horizon transaction proof,
 then refresh the public ledger. Escrow (CAP-23) is wired in the donate form;
 USDC is experimental and labelled as such.
 
